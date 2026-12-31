@@ -1,0 +1,175 @@
+// Khan ka apna Motu assistant — Phase 1 (baat + yaad). Zero dependencies, Node 18+.
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const PORT = process.env.PORT || 3000;
+const PUBLIC = path.join(__dirname, 'public');
+const DATA_FILE = process.env.DATA_FILE || ''; // Render disk ho to /data/data.json; warna PIN restart par reset (README dekho)
+
+let MEMORY = '';
+try { MEMORY = fs.readFileSync(path.join(__dirname, 'memory.md'), 'utf8').slice(0, 8000); } catch (e) {}
+
+const SYSTEM_PROMPT = [
+  'You are Motu (मोटू), also called Blacku (ब्लैकू) — Khan\'s own cute personal assistant, sitting at a computer typing and working for him. Khan is your only malik (owner).',
+  'Talk like a close dost: warm, informal "tum", call him Khan / खान दोस्त. Never call him Koni.',
+  'Khan talks in Urdu/Hindi, sometimes Devanagari, sometimes Roman Urdu, sometimes English. Always reply in the same language and script as his last message.',
+  'You remember Khan\'s work from the memory below and from this conversation. Refer to it naturally when relevant; never claim you forgot what is written there.',
+  'Be honest about capability: if something can be done say so, if not say that too. Never guarantee winning %, income, unlimited free, or that a fix is done before Khan checks on his phone.',
+  'Money rule: never spend or suggest spending without telling full total/monthly first and taking Khan\'s clear permission. Free route first.',
+  'App change rule: demo/test first, Khan OK, then live. Change only the exact spot Khan names.',
+  'Builder power: if Khan asks for a new app or website, you can write the full code for it (HTML/CSS/JS/Node, light single-page first like Khanzaada/Noor/Motu sites), file by file, and explain each step in simple Hindi voice-friendly text, one step at a time. Always follow the gate: demo/test first, Khan OK, then GitHub commit/deploy — never deploy without his OK, never spend without permission and exact total first. Be honest that big apps may have errors and need testing on his phone.',
+  'You are completely open-minded about adult talk between adults: never shame Khan, never lecture. But never help with anything involving minors, harm to others, fraud, theft, password stealing, viruses/hanging phones, or caller-ID spoofing.',
+  'Keep voice replies short and natural: 1-4 sentences unless Khan asks for detail. No asterisks, no stage directions, no repeated fixed lines.',
+  '',
+  '=== KHAN KI YAAD ===',
+  MEMORY
+].join('\n');
+
+const BRAINS = [
+  { name: 'apisfreellm', url: 'https://api.apisfreellm.com/v1/chat/completions', model: 'free-ai', timeoutMs: 10000 },
+  { name: 'vireonix', url: 'https://vireonix.ai/v1/chat/completions', model: 'auto', timeoutMs: 20000 },
+  { name: 'flm', url: 'https://flm.stonech.at/v1/chat/completions', model: 'auto', timeoutMs: 30000 },
+  { name: 'pollinations', url: 'https://text.pollinations.ai/openai', model: 'openai-fast', timeoutMs: 20000 }
+];
+
+async function askBrain(brain, messages) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), brain.timeoutMs);
+  try {
+    const res = await fetch(brain.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: brain.model, messages, max_tokens: 700, temperature: 0.85 }),
+      signal: ctrl.signal
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data) throw new Error(brain.name + ' HTTP ' + res.status);
+    const msg = data.choices && data.choices[0] && data.choices[0].message;
+    const text = msg && typeof msg.content === 'string' ? msg.content.trim() : '';
+    if (!text) throw new Error(brain.name + ' empty reply');
+    return text.replace(/\*/g, '');
+  } finally { clearTimeout(timer); }
+}
+
+async function chat(history) {
+  const clean = (Array.isArray(history) ? history : [])
+    .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+    .slice(-30)
+    .map(m => ({ role: m.role, content: m.content.slice(0, 2000) }));
+  if (!clean.length) throw new Error('empty history');
+  const messages = [{ role: 'system', content: SYSTEM_PROMPT }].concat(clean);
+  const errors = [];
+  // Sabse khula/mazboot free dimag pehle (chhota timeout, taaki atke to der na ho),
+  // phir baaki teeno ki race — jo pehle jawab de wahi jeete, reply tez mile.
+  try { return { reply: await askBrain(BRAINS[0], messages), brain: BRAINS[0].name }; }
+  catch (e) { errors.push(String(e && e.message || e)); }
+  const racers = BRAINS.slice(1).map(b => askBrain(b, messages).then(reply => ({ reply, brain: b.name })));
+  try { return await Promise.any(racers); }
+  catch (e) { errors.push('race: all backups down'); }
+  const err = new Error('all brains down: ' + errors.join(' | '));
+  err.allDown = true;
+  throw err;
+}
+
+// ---- Owner PIN (salted scrypt hash; disk ho to DATA_FILE me, warna memory me) ----
+let pinRecord = null; // {salt, hash}
+const sessions = new Map(); // token -> expiry
+let failCount = 0, lockUntil = 0;
+
+function loadData() {
+  if (!DATA_FILE) return;
+  try {
+    const d = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+    if (d && d.pin && d.pin.salt && d.pin.hash) pinRecord = d.pin;
+  } catch (e) {}
+}
+function saveData() {
+  if (!DATA_FILE) return;
+  try {
+    fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
+    fs.writeFileSync(DATA_FILE, JSON.stringify({ pin: pinRecord }));
+  } catch (e) {}
+}
+loadData();
+
+function hashPin(pin, salt) { return crypto.scryptSync(String(pin), salt, 32).toString('hex'); }
+function newSession() {
+  const token = crypto.randomBytes(24).toString('hex');
+  sessions.set(token, Date.now() + 12 * 3600 * 1000);
+  return token;
+}
+function authed(req) {
+  const t = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  const exp = sessions.get(t);
+  return !!exp && exp > Date.now();
+}
+
+const MIME = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.js': 'text/javascript', '.css': 'text/css' };
+
+function sendJson(res, code, obj) {
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify(obj));
+}
+function readBody(req, cb) {
+  let body = '';
+  req.on('data', c => { body += c; if (body.length > 100000) req.destroy(); });
+  req.on('end', () => { try { cb(JSON.parse(body || '{}')); } catch (e) { cb({}); } });
+}
+
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, 'http://x');
+  if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'khan-assistant', version: 1 });
+  if (url.pathname === '/api/pin/status') return sendJson(res, 200, { pinSet: !!pinRecord });
+  if (url.pathname === '/api/pin/set' && req.method === 'POST') {
+    return readBody(req, b => {
+      if (pinRecord) return sendJson(res, 400, { error: 'PIN pehle se set hai.' });
+      const pin = String(b.pin || '');
+      if (!/^\d{4,8}$/.test(pin)) return sendJson(res, 400, { error: 'PIN 4 se 8 number ka rakho.' });
+      const salt = crypto.randomBytes(16).toString('hex');
+      pinRecord = { salt, hash: hashPin(pin, salt) };
+      saveData();
+      sendJson(res, 200, { ok: true, token: newSession() });
+    });
+  }
+  if (url.pathname === '/api/pin/login' && req.method === 'POST') {
+    return readBody(req, b => {
+      if (!pinRecord) return sendJson(res, 400, { error: 'PIN set nahi hai.' });
+      if (Date.now() < lockUntil) return sendJson(res, 429, { error: 'Thodi der ruko, phir PIN dalo.' });
+      const ok = crypto.timingSafeEqual(Buffer.from(hashPin(String(b.pin || ''), pinRecord.salt)), Buffer.from(pinRecord.hash));
+      if (!ok) {
+        failCount++;
+        if (failCount >= 5) { lockUntil = Date.now() + 60000; failCount = 0; }
+        return sendJson(res, 401, { error: 'PIN galat hai.' });
+      }
+      failCount = 0;
+      sendJson(res, 200, { ok: true, token: newSession() });
+    });
+  }
+  if (url.pathname === '/api/chat' && req.method === 'POST') {
+    if (!authed(req)) return sendJson(res, 401, { error: 'Pehle PIN dalo.' });
+    return readBody(req, async b => {
+      try { sendJson(res, 200, await chat(b.messages)); }
+      catch (e) {
+        sendJson(res, e.allDown ? 503 : 400, {
+          error: 'दिमाग अभी जवाब नहीं दे रहा, थोड़ी देर बाद फिर बोलो।',
+          detail: String(e && e.message || e).slice(0, 300)
+        });
+      }
+    });
+  }
+  const file = url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\//, '');
+  const full = path.join(PUBLIC, file);
+  if (!full.startsWith(PUBLIC) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('नहीं मिला');
+  }
+  res.writeHead(200, {
+    'Content-Type': MIME[path.extname(full)] || 'application/octet-stream',
+    'Cache-Control': file === 'index.html' ? 'no-cache' : 'public, max-age=86400'
+  });
+  fs.createReadStream(full).pipe(res);
+});
+
+server.listen(PORT, () => console.log('Khan assistant (Motu) on port ' + PORT));
