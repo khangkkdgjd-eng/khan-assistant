@@ -2,71 +2,75 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>मोटू — खान का असिस्टेंट</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#17121f;color:#fff;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:10px 12px 14px}
-h1{font-size:19px;font-weight:700}
-.sub{font-size:12px;color:#cbb8e8;margin:2px 0 8px}
-#status{background:#2a1f3d;border:1px solid #4a3670;border-radius:999px;padding:6px 16px;font-size:14px;font-weight:600;min-height:32px;display:flex;align-items:center;gap:8px}
-#dot{width:10px;height:10px;border-radius:50%;background:#8b7bb5;flex:none}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#17121f;color:#fff;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:7px 10px calc(7px + env(safe-area-inset-bottom))}
+#top{width:min(96vw,430px);display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:16px;font-weight:800;white-space:nowrap}
+.sub{font-size:10px;color:#cbb8e8;white-space:nowrap}
+#status{background:#2a1f3d;border:1px solid #4a3670;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;min-height:28px;display:flex;align-items:center;gap:7px;max-width:58%}
+#statusText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dot{width:9px;height:9px;border-radius:50%;background:#8b7bb5;flex:none}
 body[data-state="listening"] #dot{background:#37d67a;box-shadow:0 0 10px #37d67a}
 body[data-state="thinking"] #dot{background:#ffb020;box-shadow:0 0 10px #ffb020}
 body[data-state="working"] #dot{background:#4da3ff;box-shadow:0 0 10px #4da3ff}
 body[data-state="speaking"] #dot{background:#ff6fb5;box-shadow:0 0 10px #ff6fb5}
-#motuWrap{width:min(78vw,330px);margin-top:8px;border-radius:22px;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,.55);line-height:0}
-#motu{width:100%;height:auto;transform-origin:50% 88%;animation:bob 3.2s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(0deg)}25%{transform:translateY(-5px) rotate(-1.1deg)}55%{transform:translateY(0) rotate(.6deg)}80%{transform:translateY(-3px) rotate(1.1deg)}}
+#motuWrap{height:23vh;height:23dvh;max-height:190px;min-height:118px;aspect-ratio:4/3.4;margin-top:6px;border-radius:18px;overflow:hidden;box-shadow:0 8px 26px rgba(0,0,0,.55);line-height:0;flex:none}
+#motu{width:100%;height:100%;object-fit:cover;object-position:50% 22%;transform-origin:50% 88%;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-4px) rotate(-1deg)}55%{transform:translateY(0) rotate(.6deg)}80%{transform:translateY(-2px) rotate(1deg)}}
 body[data-state="thinking"] #motu{animation:think 1.6s ease-in-out infinite}
-@keyframes think{0%,100%{transform:rotate(-2.4deg) translateY(0)}50%{transform:rotate(2.4deg) translateY(-4px)}}
+@keyframes think{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg) translateY(-3px)}}
 body[data-state="working"] #motu{animation:work .34s ease-in-out infinite}
-@keyframes work{0%,100%{transform:translateY(0) rotate(-.8deg)}50%{transform:translateY(3px) rotate(.8deg)}}
+@keyframes work{0%,100%{transform:translateY(0) rotate(-.8deg)}50%{transform:translateY(2px) rotate(.8deg)}}
 body[data-state="speaking"] #motu{animation:speak .9s ease-in-out infinite}
-@keyframes speak{0%,100%{transform:scale(1)}50%{transform:scale(1.025) translateY(-3px)}}
-body[data-state="listening"] #motuWrap{box-shadow:0 0 0 3px #37d67a,0 10px 34px rgba(0,0,0,.55)}
-/* WHITE typing area, BLACK typing text (Khan ka order) */
-#typing{width:min(94vw,430px);background:#ffffff;color:#111;border-radius:16px;padding:12px 14px;margin-top:10px;min-height:76px;max-height:150px;overflow-y:auto;font-size:16px;line-height:1.5;box-shadow:inset 0 0 0 2px #e7ddf5}
-#typing .who{font-size:11px;font-weight:700;color:#7a5fb0;letter-spacing:.4px}
+@keyframes speak{0%,100%{transform:scale(1)}50%{transform:scale(1.02) translateY(-2px)}}
+body[data-state="listening"] #motuWrap{box-shadow:0 0 0 3px #37d67a,0 8px 26px rgba(0,0,0,.55)}
+#typing{width:min(96vw,430px);background:#fff;color:#111;border-radius:14px;padding:8px 11px;margin-top:7px;height:72px;flex:none;overflow-y:auto;font-size:14px;line-height:1.4;box-shadow:inset 0 0 0 2px #e7ddf5}
+#typing .who{font-size:10px;font-weight:800;color:#7a5fb0;letter-spacing:.3px}
 #typed{color:#111;white-space:pre-wrap;word-break:break-word}
 #caret{display:inline-block;width:2px;height:1em;background:#111;vertical-align:-2px;animation:blink .8s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-/* cute keyboard */
-#kbd{width:min(94vw,430px);background:#241a36;border:1px solid #4a3670;border-radius:16px;padding:8px;margin-top:8px}
-.krow{display:flex;gap:5px;justify-content:center;margin-bottom:5px}
+#kbd{width:min(96vw,430px);background:#241a36;border:1px solid #4a3670;border-radius:12px;padding:5px;margin-top:6px;flex:none}
+.krow{display:flex;gap:3px;justify-content:center;margin-bottom:3px}
 .krow:last-child{margin-bottom:0}
-.key{flex:1;max-width:38px;height:34px;background:#3a2a57;color:#e9defc;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;box-shadow:0 3px 0 #1c1330;transition:transform .06s,background .06s}
-.key.space{max-width:170px;flex:4}
-.key.press{background:#ffb020;color:#241a36;transform:translateY(3px);box-shadow:0 0 0 #1c1330}
-#controls{display:flex;gap:10px;align-items:center;margin-top:12px}
-#callBtn{width:74px;height:74px;border-radius:50%;border:0;background:#22b45e;color:#fff;font-size:15px;font-weight:800;box-shadow:0 6px 20px rgba(34,180,94,.45);cursor:pointer}
-#callBtn.on{background:#e23b3b;box-shadow:0 6px 20px rgba(226,59,59,.45)}
-.smallBtn{background:#2a1f3d;color:#e9defc;border:1px solid #4a3670;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer}
-#chatRow{display:flex;gap:8px;width:min(94vw,430px);margin-top:10px}
-#textIn{flex:1;background:#241a36;border:1px solid #4a3670;border-radius:999px;color:#fff;padding:11px 16px;font-size:15px;outline:none;min-width:0}
-#sendBtn{background:#ffb020;border:0;border-radius:999px;padding:0 18px;font-weight:800;font-size:14px;color:#241a36;cursor:pointer}
-#chatLog{width:min(94vw,430px);margin-top:10px;display:flex;flex-direction:column;gap:7px;max-height:260px;overflow-y:auto;padding:2px}
-.bubble{max-width:86%;padding:9px 12px;border-radius:16px;font-size:14px;line-height:1.45;word-break:break-word}
+.key{flex:1;max-width:36px;height:19px;background:#3a2a57;color:#e9defc;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;box-shadow:0 2px 0 #1c1330;transition:transform .05s,background .05s}
+.key.space{max-width:150px;flex:4}
+.key.press{background:#ffb020;color:#241a36;transform:translateY(2px);box-shadow:0 0 0 #1c1330}
+#chatLog{width:min(96vw,430px);margin-top:6px;display:flex;flex-direction:column;gap:5px;flex:1;min-height:38px;overflow-y:auto;padding:2px}
+.bubble{max-width:88%;padding:7px 10px;border-radius:14px;font-size:13px;line-height:1.4;word-break:break-word}
 .bubble.me{align-self:flex-end;background:#14532d;border-bottom-right-radius:5px}
 .bubble.motu{align-self:flex-start;background:#2a1f3d;border:1px solid #4a3670;border-bottom-left-radius:5px}
-.bubble .who2{font-size:10px;font-weight:700;color:#cbb8e8;margin-bottom:3px}
-.vnRow{display:flex;align-items:center;gap:9px}
-.vnPlay{width:40px;height:40px;flex:none;border-radius:50%;border:0;background:#22b45e;color:#fff;font-size:16px;cursor:pointer}
+.bubble .who2{font-size:9px;font-weight:800;color:#cbb8e8;margin-bottom:2px}
+.vnRow{display:flex;align-items:center;gap:8px}
+.vnPlay{width:34px;height:34px;flex:none;border-radius:50%;border:0;background:#22b45e;color:#fff;font-size:14px;cursor:pointer}
 .bubble.motu .vnPlay{background:#ffb020;color:#241a36}
-.vnBars{letter-spacing:2px;color:#9fe8bb;font-size:13px}
+.vnBars{letter-spacing:2px;color:#9fe8bb;font-size:12px}
 .bubble.motu .vnBars{color:#ffd27a}
-.vnDur{font-size:12px;color:#e9defc;font-weight:700}
-.vnText{margin-top:5px;font-size:13px;color:#f3ecff}
-#vnBtn{background:#e23b6e;color:#fff;border:0;border-radius:999px;padding:13px 22px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(226,59,110,.4)}
+.vnDur{font-size:11px;color:#e9defc;font-weight:700}
+.vnText{margin-top:4px;font-size:12px;color:#f3ecff}
+#controls{display:flex;gap:7px;align-items:center;justify-content:center;margin-top:6px;width:min(96vw,430px);flex:none}
+#callBtn{width:60px;height:60px;flex:none;border-radius:50%;border:0;background:#22b45e;color:#fff;font-size:14px;font-weight:800;box-shadow:0 5px 16px rgba(34,180,94,.45);cursor:pointer}
+#callBtn.on{background:#e23b3b;box-shadow:0 5px 16px rgba(226,59,59,.45)}
+.smallBtn{background:#2a1f3d;color:#e9defc;border:1px solid #4a3670;border-radius:999px;padding:8px 11px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+#vnBtn{background:#e23b6e;color:#fff;border:0;border-radius:999px;padding:11px 14px;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 5px 16px rgba(226,59,110,.4);white-space:nowrap}
 #vnBtn.rec{background:#b91c1c;animation:pulse 1s ease-in-out infinite}
-@keyframes pulse{50%{transform:scale(1.05)}}
-#brain{font-size:11px;color:#9d8bc4;margin-top:9px;text-align:center}
-#pinGate{position:fixed;inset:0;background:#17121f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;z-index:5;text-align:center}
-#pinGate img{width:150px;border-radius:20px}
-#pinIn{font-size:26px;letter-spacing:8px;text-align:center;width:210px;padding:10px;border-radius:14px;border:2px solid #4a3670;background:#241a36;color:#fff;outline:none}
-#pinBtn{background:#22b45e;border:0;color:#fff;font-size:16px;font-weight:800;border-radius:999px;padding:12px 34px;cursor:pointer}
+@keyframes pulse{50%{transform:scale(1.04)}}
+#chatRow{display:flex;gap:7px;width:min(96vw,430px);margin-top:7px;flex:none}
+#textIn{flex:1;background:#241a36;border:1px solid #4a3670;border-radius:999px;color:#fff;padding:10px 14px;font-size:14px;outline:none;min-width:0}
+#sendBtn{background:#ffb020;border:0;border-radius:999px;padding:0 16px;font-weight:800;font-size:13px;color:#241a36;cursor:pointer}
+#bottom{width:min(96vw,430px);display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px;flex:none}
+#brain{font-size:10px;color:#9d8bc4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#buildBtn{background:none;border:0;color:#ffd27a;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;padding:2px}
+#pinGate{position:fixed;inset:0;background:#17121f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding:20px;z-index:5;text-align:center}
+#pinGate img{width:132px;height:132px;object-fit:cover;object-position:50% 22%;border-radius:20px}
+#pinIn{font-size:24px;letter-spacing:8px;text-align:center;width:205px;padding:9px;border-radius:14px;border:2px solid #4a3670;background:#241a36;color:#fff;outline:none}
+#pinBtn{background:#22b45e;border:0;color:#fff;font-size:16px;font-weight:800;border-radius:999px;padding:11px 34px;cursor:pointer}
 #pinMsg{color:#ffb0b0;font-size:13px;min-height:18px}
 .hidden{display:none!important}
+@media (max-height:700px){#motuWrap{height:17dvh;min-height:96px}#typing{height:58px}.key{height:15px}#callBtn{width:52px;height:52px}}
 </style>
 </head>
 <body data-state="idle">
@@ -79,36 +83,28 @@ body[data-state="listening"] #motuWrap{box-shadow:0 0 0 3px #37d67a,0 10px 34px 
   <div id="pinMsg"></div>
 </div>
 
-<h1>मोटू — खान का असिस्टेंट</h1>
-<div class="sub">मालिक: खान · सिर्फ़ तुम्हारा</div>
-<div id="status"><span id="dot"></span><span id="statusText">बात करने के लिए तैयार</span></div>
+<div id="top"><div><h1>मोटू — खान का असिस्टेंट</h1><div class="sub">मालिक: खान · सिर्फ़ तुम्हारा</div></div>
+<div id="status"><span id="dot"></span><span id="statusText">बात करने के लिए तैयार</span></div></div>
 <div id="motuWrap"><img id="motu" src="motu.webp" alt="मोटू कंप्यूटर पर काम करता हुआ"></div>
-
-<div id="typing"><div class="who">मोटू टाइप कर रहा है</div><span id="typed">सलाम खान दोस्त, मैं मोटू हूँ। हरा बटन दबाकर बोलो, या नीचे लिखो।</span><span id="caret"></span></div>
-
+<div id="typing"><div class="who">मोटू टाइप कर रहा है</div><span id="typed"></span><span id="caret"></span></div>
 <div id="kbd" aria-hidden="true"></div>
 <div id="chatLog" aria-live="polite"></div>
-
 <div id="controls">
   <button class="smallBtn" id="langBtn">اردو</button>
   <button id="callBtn">कॉल</button>
+  <button id="vnBtn">🎤 वॉइस मैसेज</button>
   <button class="smallBtn" id="voiceBtn">आवाज़: चालू</button>
 </div>
-<div style="margin-top:12px"><button id="vnBtn">🎤 वॉइस मैसेज</button></div>
-<div style="margin-top:10px"><button class="smallBtn" id="buildBtn">नई वेबसाइट/ऐप बनाओ</button></div>
-<div id="chatRow">
-  <input id="textIn" placeholder="यहाँ लिखो खान दोस्त…" autocomplete="off">
-  <button id="sendBtn">भेजो</button>
-</div>
-<div id="brain">मुफ़्त दिमाग़ · पासवर्ड/गुप्त बात यहाँ मत भेजो</div>
+<div id="chatRow"><input id="textIn" placeholder="यहाँ लिखो खान दोस्त…" autocomplete="off"><button id="sendBtn">भेजो</button></div>
+<div id="bottom"><div id="brain">मुफ़्त दिमाग़ · पासवर्ड यहाँ मत भेजो</div><button id="buildBtn">नई वेबसाइट/ऐप बनाओ</button></div>
 
 <script>
 var $=function(id){return document.getElementById(id)};
-var token=localStorage.getItem('motuToken')||'';
+var token='';try{token=localStorage.getItem('motuToken')||''}catch(e){}
 var history=[];try{history=JSON.parse(localStorage.getItem('motuHistory')||'[]')}catch(e){history=[]}
-var lang='ur-PK',voiceOn=true,callOn=false,rec=null,recBusy=false,speaking=false,typeTimer=null,kbdTimer=null,thinkTimer=null;
+var lang='ur-PK',voiceOn=true,callOn=false,rec=null,recBusy=false,speaking=false;
+var typeTimer=null,typeWatch=null,typeGen=0,kbdTimer=null,thinkTimer=null,askBusy=false,recFails=0,greeted=false;
 
-/* cute keyboard build */
 var rows=['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'];
 var kbd=$('kbd'),keys=[];
 rows.forEach(function(r){var d=document.createElement('div');d.className='krow';
@@ -116,32 +112,53 @@ rows.forEach(function(r){var d=document.createElement('div');d.className='krow';
   kbd.appendChild(d)});
 var lastRow=document.createElement('div');lastRow.className='krow';
 var sp=document.createElement('div');sp.className='key space';sp.textContent='खान दोस्त';lastRow.appendChild(sp);keys.push(sp);kbd.appendChild(lastRow);
-
-function pressRandomKey(){var k=keys[Math.floor(Math.random()*keys.length)];k.classList.add('press');setTimeout(function(){k.classList.remove('press')},130)}
+function pressRandomKey(){var k=keys[Math.floor(Math.random()*keys.length)];if(!k)return;k.classList.add('press');setTimeout(function(){k.classList.remove('press')},120)}
 function kbdStart(){kbdStop();kbdTimer=setInterval(pressRandomKey,150)}
 function kbdStop(){if(kbdTimer){clearInterval(kbdTimer);kbdTimer=null}keys.forEach(function(k){k.classList.remove('press')})}
-
 function setState(s,text){document.body.setAttribute('data-state',s);if(text)$('statusText').textContent=text;
   if(s==='working')kbdStart();else kbdStop();
   if(thinkTimer&&s!=='thinking'){clearInterval(thinkTimer);thinkTimer=null}}
 
-/* white area me black typing, letter by letter */
+/* Typing: har nayi baat par purani typing pehle saaf, phir letter-by-letter.
+   Generation counter + watchdog: purani/stuck typing kabhi atakti nahi. */
+function clearTyping(){
+  typeGen++;
+  if(typeTimer){clearInterval(typeTimer);typeTimer=null}
+  if(typeWatch){clearTimeout(typeWatch);typeWatch=null}
+  $('typed').textContent='';$('typing').scrollTop=0;
+}
 function typeText(text,done){
-  if(typeTimer)clearInterval(typeTimer);
-  var el=$('typed');el.textContent='';var i=0;
+  clearTyping();
+  var gen=typeGen,el=$('typed'),full=String(text||''),i=0,finished=false;
   setState('working','काम कर रहा हूँ…');
+  function finish(){
+    if(finished||gen!==typeGen)return;finished=true;
+    if(typeTimer){clearInterval(typeTimer);typeTimer=null}
+    if(typeWatch){clearTimeout(typeWatch);typeWatch=null}
+    el.textContent=full;$('typing').scrollTop=$('typing').scrollHeight;
+    if(done)done();
+  }
+  if(!full){finish();return}
   typeTimer=setInterval(function(){
-    i+=2;el.textContent=text.slice(0,i);pressRandomKey();
+    if(gen!==typeGen){clearInterval(typeTimer);return}
+    i+=2;el.textContent=full.slice(0,i);pressRandomKey();
     $('typing').scrollTop=$('typing').scrollHeight;
-    if(i>=text.length){clearInterval(typeTimer);typeTimer=null;if(done)done()}
-  },28);
+    if(i>=full.length)finish();
+  },26);
+  /* watchdog: interval kisi wajah se ruk jaye to poora text dikha kar aage badho */
+  typeWatch=setTimeout(finish,Math.min(20000,1200+full.length*40));
+}
+function greet(){
+  if(greeted)return;greeted=true;
+  typeText('सलाम खान दोस्त, मैं मोटू हूँ, तुम्हारा अपना असिस्टेंट। हरा कॉल बटन दबाकर बोलो, या वॉइस मैसेज भेजो, या नीचे लिखो।',
+    function(){setState('idle','बात करने के लिए तैयार')});
 }
 
 /* PIN gate */
 function showGate(hint){$('pinGate').classList.remove('hidden');if(hint)$('pinHint').textContent=hint}
-function hideGate(){$('pinGate').classList.add('hidden')}
+function hideGate(){$('pinGate').classList.add('hidden');greet()}
 fetch('/api/pin/status').then(function(r){return r.json()}).then(function(d){
-  if(token&&d.pinSet){hideGate()}
+  if(token&&d.pinSet)hideGate();
   else showGate(d.pinSet?'अपना PIN डालो':'पहली बार अपना PIN बनाओ (4-8 नंबर) — याद रखना, किसी को मत बताना');
 }).catch(function(){showGate('PIN डालो')});
 $('pinBtn').onclick=function(){
@@ -150,19 +167,18 @@ $('pinBtn').onclick=function(){
     var path=d.pinSet?'/api/pin/login':'/api/pin/set';
     return fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:pin})});
   }).then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})}).then(function(x){
-    if(x.ok&&x.d.token){token=x.d.token;localStorage.setItem('motuToken',token);$('pinIn').value='';hideGate();
-      typeText('सलाम खान दोस्त, मैं मोटू हूँ, तुम्हारा अपना असिस्टेंट। हरा कॉल बटन दबाकर बोलो, मैं सुनूँगा, सोचूँगा और काम पर लग जाऊँगा।',function(){setState('idle','बात करने के लिए तैयार')});}
+    if(x.ok&&x.d.token){token=x.d.token;try{localStorage.setItem('motuToken',token)}catch(e){}$('pinIn').value='';hideGate()}
     else $('pinMsg').textContent=(x.d&&x.d.error)||'PIN नहीं चला, फिर कोशिश करो।';
   }).catch(function(){$('pinMsg').textContent='सर्वर से बात नहीं हुई, फिर कोशिश करो।'});
 };
 $('pinIn').addEventListener('keydown',function(e){if(e.key==='Enter')$('pinBtn').click()});
 
-/* voice out */
+/* voice out (Android WebView: onend kabhi nahi aata — poll + cap guard) */
 var voices=[];
 function loadVoices(){try{voices=window.speechSynthesis?speechSynthesis.getVoices():[]}catch(e){voices=[]}}
 if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 function pickVoice(){
-  var want=lang==='ur-PK'?['ur','hi']:['hi','ur'];var best=null,bestScore=-1;
+  var want=lang==='ur-PK'?['ur','hi']:['hi','ur'],best=null,bestScore=-1;
   voices.forEach(function(v){var l=(v.lang||'').toLowerCase(),n=(v.name||'').toLowerCase(),s=0;
     if(l.indexOf(want[0])===0)s+=5;else if(l.indexOf(want[1])===0)s+=3;else return;
     if(/female|woman|zira|kalpana|swara|lekha/.test(n))s+=2;
@@ -173,47 +189,88 @@ function pickVoice(){
 function speak(text,after){
   if(!voiceOn||!window.speechSynthesis){if(after)after();return}
   try{speechSynthesis.cancel()}catch(e){}
-  var u=new SpeechSynthesisUtterance(text.replace(/[*#]/g,''));
+  var u=new SpeechSynthesisUtterance(String(text).replace(/[*#]/g,''));
   u.lang=lang;var v=pickVoice();if(v)u.voice=v;u.rate=.96;u.pitch=1.05;
   speaking=true;setState('speaking','बोल रहा हूँ…');
-  var done=false;
-  function finish(){if(done)return;done=true;speaking=false;if(after)after()}
+  var done=false,iv=null;
+  function finish(){if(done)return;done=true;speaking=false;if(iv)clearInterval(iv);if(after)after()}
   u.onend=finish;u.onerror=finish;
   try{speechSynthesis.speak(u)}catch(e){finish();return}
-  var cap=Math.min(60000,4000+text.length*160),t0=Date.now();
-  var iv=setInterval(function(){
+  var cap=Math.min(60000,4000+String(text).length*160),t0=Date.now(),sawBusy=false;
+  iv=setInterval(function(){
     var busy=false;try{busy=speechSynthesis.speaking||speechSynthesis.pending}catch(e){}
-    if(!busy||Date.now()-t0>cap){clearInterval(iv);try{if(busy)speechSynthesis.cancel()}catch(e){}finish()}
-  },400);
+    if(busy)sawBusy=true;
+    if((sawBusy&&!busy)||Date.now()-t0>cap){try{if(busy)speechSynthesis.cancel()}catch(e){}finish()}
+  },350);
 }
 
-/* voice in */
-function cleanStars(t){return t.replace(/\*+/g,'').replace(/\s+/g,' ').trim()}
+/* voice in: call loop */
+function cleanStars(t){return String(t||'').replace(/\*+/g,'').replace(/\s+/g,' ').trim()}
+function callOff(msg){
+  callOn=false;recBusy=false;
+  $('callBtn').classList.remove('on');$('callBtn').textContent='कॉल';
+  try{if(rec)rec.stop()}catch(e){}
+  setState('idle',msg||'कॉल बंद — फिर कॉल दबाओ');
+}
+function restartRec(ms){
+  if(!callOn||speaking)return;
+  setTimeout(startRec,ms||500);
+}
 function startRec(){
-  if(!callOn||speaking||recBusy)return;
+  if(!callOn||speaking||recBusy||askBusy)return;
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){setState('idle','इस ब्राउज़र में माइक नहीं चला — नीचे लिखकर भेजो');return}
-  rec=new SR();rec.lang=lang;rec.interimResults=false;rec.maxAlternatives=3;recBusy=true;
+  if(!SR){
+    callOff('इस ऐप में सुनना नहीं चला — वॉइस मैसेज दबाओ');
+    typeText('खान दोस्त, इस ऐप के अंदर सीधा सुनना नहीं चला। गुलाबी वॉइस मैसेज बटन दबाकर बोलो, या नीचे लिखकर भेजो।',
+      function(){setState('idle','वॉइस मैसेज दबाओ या लिखो')});
+    return;
+  }
+  try{rec=new SR()}catch(e){callOff('माइक नहीं खुला — फिर कॉल दबाओ');return}
+  rec.lang=lang;rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=3;recBusy=true;
   setState('listening','सुन रहा हूँ… बोलो खान दोस्त');
+  var gotFinal=false;
   rec.onresult=function(e){
-    var best='',bestStars=1e9;
-    for(var i=0;i<e.results[0].length;i++){var t=e.results[0][i].transcript||'';
-      var st=(t.match(/\*/g)||[]).length;if(st<bestStars){bestStars=st;best=t}}
-    recBusy=false;var text=cleanStars(best);
-    if(text)ask(text);else restartRec(400);
+    var interim='',finalText='';
+    for(var i=e.resultIndex;i<e.results.length;i++){
+      var best='',bestStars=1e9;
+      for(var j=0;j<e.results[i].length;j++){var t=e.results[i][j].transcript||'';
+        var st=(t.match(/\*/g)||[]).length;if(st<bestStars){bestStars=st;best=t}}
+      if(e.results[i].isFinal)finalText+=best+' ';else interim+=best+' ';
+    }
+    var shown=cleanStars(finalText||interim);
+    if(shown){clearTyping();$('typed').textContent='तुमने कहा: '+shown}
+    if(finalText.trim()){
+      gotFinal=true;recBusy=false;recFails=0;
+      var text=cleanStars(finalText);
+      if(text)ask(text);else restartRec(400);
+    }
   };
   rec.onerror=function(e){
     recBusy=false;
-    if(e.error==='not-allowed'||e.error==='service-not-allowed'){setState('idle','माइक की इजाज़त दो — Allow दबाओ, फिर कॉल दबाओ');callOn=false;$('callBtn').classList.remove('on');$('callBtn').textContent='कॉल';return}
-    restartRec(900);
+    if(!callOn)return;
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+      callOff('माइक की इजाज़त दो — Allow दबाओ, फिर कॉल दबाओ');
+      typeText('खान दोस्त, माइक की इजाज़त नहीं मिली। Allow दबाओ, फिर हरा कॉल बटन दबाओ।',function(){});
+      return;
+    }
+    if(e.error==='no-speech'||e.error==='aborted'){
+      recFails++;
+      if(recFails>=4){callOff('आवाज़ नहीं सुनी — फिर कॉल दबाकर बोलो');return}
+      setState('listening','आवाज़ नहीं सुनी — फिर बोलो खान दोस्त');
+      restartRec(700);return;
+    }
+    recFails++;
+    if(recFails>=4){callOff('सुनने में मसला है — फिर कॉल दबाओ या लिखो');return}
+    setState('listening','फिर सुन रहा हूँ… बोलो');
+    restartRec(1000+recFails*500);
   };
-  rec.onend=function(){if(recBusy){recBusy=false;restartRec(500)}};
-  try{rec.start()}catch(e){recBusy=false;restartRec(900)}
+  rec.onend=function(){
+    if(recBusy){recBusy=false;if(callOn&&!gotFinal&&!askBusy)restartRec(500)}
+  };
+  try{rec.start()}catch(e){recBusy=false;restartRec(1000)}
 }
-function restartRec(ms){if(callOn&&!speaking)setTimeout(startRec,ms||500)}
 
-
-/* ---- chat bubbles + voice notes (WhatsApp style) ---- */
+/* chat bubbles + voice notes */
 function fmtDur(sec){sec=Math.max(1,Math.round(sec));return Math.floor(sec/60)+':'+('0'+(sec%60)).slice(-2)}
 function scrollLog(){var l=$('chatLog');l.scrollTop=l.scrollHeight}
 function addTextBubble(who,text){
@@ -251,6 +308,7 @@ function vnTranscribeStart(){
     vnSR.onresult=function(e){
       var best='';
       for(var i=e.resultIndex;i<e.results.length;i++){
+        if(!e.results[i].isFinal)continue;
         var bb='',bs=1e9;
         for(var j=0;j<e.results[i].length;j++){var t=e.results[i][j].transcript||'';
           var st=(t.match(/\*/g)||[]).length;if(st<bs){bs=st;bb=t}}
@@ -259,6 +317,7 @@ function vnTranscribeStart(){
       if(best.trim())vnTranscript=(vnTranscript+' '+cleanStars(best)).trim();
     };
     vnSR.onerror=function(){};
+    vnSR.onend=function(){if(vnRecording){try{vnSR.start()}catch(e){}}};
     vnSR.start();
   }catch(e){vnSR=null}
 }
@@ -268,52 +327,53 @@ function vnFinish(blob,durSec){
   var audio=url?new Audio(url):null;
   addVoiceBubble('me',durSec,transcript||'(आवाज़ साफ़ नहीं सुनी)',function(btn){
     if(!audio)return;
-    if(audio.paused){audio.play();btn.textContent='⏸';
-      audio.onended=function(){btn.textContent='▶'}}
+    if(audio.paused){audio.play();btn.textContent='⏸';audio.onended=function(){btn.textContent='▶'}}
     else{audio.pause();btn.textContent='▶'}
   });
-  if(transcript){ask._fromVoice=true;ask(transcript);ask._fromVoice=false}
+  if(transcript)ask(transcript,true);
   else{
     var msg='खान दोस्त, वॉइस मैसेज मिल गया मगर आवाज़ साफ़ नहीं सुनी। फिर से बोलो, या नीचे लिखकर भेजो।';
     typeText(msg,function(){speak(msg,function(){setState('idle','बात करने के लिए तैयार')})});
   }
 }
 function vnStart(){
-  if(callOn)$('callBtn').click();
+  if(callOn)callOff();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){
-    setState('idle','इस ब्राउज़र में वॉइस रिकॉर्ड नहीं चला — सुनकर लिखता हूँ, बोलो');
     var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!SR){typeText('खान दोस्त, इस फोन/ब्राउज़र में माइक नहीं चला। नीचे लिखकर भेजो।',function(){setState('idle','बात करने के लिए तैयार')});return}
+    if(!SR){
+      setState('idle','इस ऐप में माइक नहीं चला — नीचे लिखो');
+      typeText('खान दोस्त, इस ऐप/ब्राउज़र में माइक नहीं चला। नीचे लिखकर भेजो, मैं जवाब दूँगा।',function(){setState('idle','नीचे लिखकर भेजो')});
+      return;
+    }
     vnRecording=true;vnStart=Date.now();vnSetBtn();vnTimer=setInterval(vnSetBtn,500);
     setState('listening','सुन रहा हूँ… बोलो, फिर भेजो दबाओ');
-    vnTranscribeStart();
-    vnRec={fallback:true};
+    vnTranscribeStart();vnRec={fallback:true};
     return;
   }
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
     vnStream=stream;vnChunks=[];vnRecording=true;vnStart=Date.now();
-    try{vnRec=new MediaRecorder(stream)}catch(e){vnRec=new MediaRecorder(stream,{mimeType:''})}
+    try{vnRec=new MediaRecorder(stream)}catch(e){vnRec=new MediaRecorder(stream)}
     vnRec.ondataavailable=function(e){if(e.data&&e.data.size)vnChunks.push(e.data)};
     vnRec.onstop=function(){
       var dur=(Date.now()-vnStart)/1000;
       var blob=new Blob(vnChunks,{type:(vnRec&&vnRec.mimeType)||'audio/webm'});
       vnStopTracks();vnRecording=false;vnSetBtn();
-      setTimeout(function(){vnFinish(blob,dur)},350);
+      setTimeout(function(){vnFinish(blob,dur)},400);
     };
     vnRec.start();vnTranscribeStart();
-    setState('listening','रिकॉर्ड हो रहा है… बोलो खान दोस्त, फिर भेजो दबाओ');
+    setState('listening','रिकॉर्ड हो रहा है… बोलो, फिर भेजो दबाओ');
     vnSetBtn();vnTimer=setInterval(vnSetBtn,500);
   }).catch(function(){
-    setState('idle','माइक की इजाज़त दो — Allow दबाओ, फिर वॉइस मैसेज दबाओ');
-    typeText('खान दोस्त, माइक की इजाज़त नहीं मिली। Allow दबाओ, फिर वॉइस मैसेज वाला बटन दबाओ।',function(){});
+    setState('idle','माइक की इजाज़त दो — Allow दबाओ');
+    typeText('खान दोस्त, माइक की इजाज़त नहीं मिली। Allow दबाओ, फिर वॉइस मैसेज बटन दबाओ।',function(){});
   });
 }
 function vnStop(){
-  if(vnSR){try{vnSR.stop()}catch(e){}vnSR=null}
+  if(vnSR){var s=vnSR;vnSR=null;try{s.onend=null;s.stop()}catch(e){}}
   if(vnRec&&vnRec.fallback){
     var dur=(Date.now()-vnStart)/1000;
     vnStopTracks();vnRecording=false;vnSetBtn();vnRec=null;
-    setTimeout(function(){vnFinish(null,dur)},350);
+    setTimeout(function(){vnFinish(null,dur)},400);
     return;
   }
   if(vnRec&&vnRec.state!=='inactive'){try{vnRec.stop()}catch(e){}}
@@ -321,23 +381,22 @@ function vnStop(){
 $('vnBtn').onclick=function(){if(vnRecording)vnStop();else vnStart()};
 
 /* chat */
-function ask(text){
+function ask(text,fromVoice){
+  if(askBusy){setState('thinking','एक मिनट खान दोस्त, सोच रहा हूँ…');return}
+  askBusy=true;
   history.push({role:'user',content:text});
-  if(!ask._fromVoice)addTextBubble('me',text);
+  if(!fromVoice)addTextBubble('me',text);
+  clearTyping(); /* purani typing turant saaf */
   var t0=Date.now();
   setState('thinking','सोच रहा हूँ…');
-  thinkTimer=setInterval(function(){var s=Math.round((Date.now()-t0)/1000);
-    $('statusText').textContent='सोच रहा हूँ… '+s+' सेकंड'},1000);
+  thinkTimer=setInterval(function(){
+    $('statusText').textContent='सोच रहा हूँ… '+Math.round((Date.now()-t0)/1000)+' सेकंड'},1000);
   var ctrl=('AbortController' in window)?new AbortController():null;
   var killer=ctrl?setTimeout(function(){ctrl.abort()},75000):null;
-  fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
-    body:JSON.stringify({messages:history.slice(-24)}),signal:ctrl?ctrl.signal:undefined})
-  .then(function(r){return r.json().then(function(d){return{ok:r.ok,st:r.status,d:d}})})
-  .then(function(x){
+  function done(reply,brain){
+    askBusy=false;
     if(killer)clearTimeout(killer);
-    if(x.st===401){token='';localStorage.removeItem('motuToken');showGate('फिर से PIN डालो');setState('idle','PIN डालो');return}
-    var reply=(x.d&&x.d.reply)||(x.d&&x.d.error)||'दिमाग अभी जवाब नहीं दे रहा, थोड़ी देर बाद फिर बोलो।';
-    if(x.d&&x.d.brain)$('brain').textContent='दिमाग़: '+x.d.brain+' · मुफ़्त · पासवर्ड/गुप्त बात यहाँ मत भेजो';
+    if(brain)$('brain').textContent='दिमाग़: '+brain+' · मुफ़्त · पासवर्ड यहाँ मत भेजो';
     history.push({role:'assistant',content:reply});
     addVoiceBubble('motu',Math.max(2,reply.length/14),reply,function(btn){
       btn.textContent='⏸';speak(reply,function(){btn.textContent='▶';if(!callOn)setState('idle','बात करने के लिए तैयार')});
@@ -345,28 +404,39 @@ function ask(text){
     try{localStorage.setItem('motuHistory',JSON.stringify(history.slice(-40)))}catch(e){}
     typeText(reply,function(){
       speak(reply,function(){if(callOn)startRec();else setState('idle','बात करने के लिए तैयार')});
-      if(!voiceOn&&callOn)setTimeout(startRec,600);
     });
+  }
+  fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+    body:JSON.stringify({messages:history.slice(-24)}),signal:ctrl?ctrl.signal:undefined})
+  .then(function(r){return r.json().then(function(d){return{ok:r.ok,st:r.status,d:d}})})
+  .then(function(x){
+    if(x.st===401){askBusy=false;if(killer)clearTimeout(killer);
+      token='';try{localStorage.removeItem('motuToken')}catch(e){}
+      clearTyping();showGate('फिर से PIN डालो');setState('idle','PIN डालो');return}
+    var reply=(x.d&&x.d.reply)||(x.d&&x.d.error)||'दिमाग अभी जवाब नहीं दे रहा, थोड़ी देर बाद फिर बोलो।';
+    done(reply,x.d&&x.d.brain);
   })
-  .catch(function(){
-    if(killer)clearTimeout(killer);
-    var msg='नेट या दिमाग अटक गया खान दोस्त, फिर बोलो।';
-    typeText(msg,function(){speak(msg,function(){if(callOn)startRec();else setState('idle','बात करने के लिए तैयार')})});
-  });
+  .catch(function(){done('नेट या दिमाग अटक गया खान दोस्त, फिर बोलो या लिखो।')});
 }
 
 $('callBtn').onclick=function(){
-  callOn=!callOn;
-  this.classList.toggle('on',callOn);this.textContent=callOn?'बंद':'कॉल';
-  if(callOn){var hi='सलाम खान दोस्त, मैं मोटू हूँ। बोलो, मैं सुन रहा हूँ।';
-    typeText(hi,function(){speak(hi,function(){startRec()})});}
-  else{try{if(rec)rec.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}speaking=false;setState('idle','कॉल बंद — फिर बात करने के लिए कॉल दबाओ')}
+  if(callOn){
+    try{if(rec)rec.stop()}catch(e){}
+    try{speechSynthesis.cancel()}catch(e){}
+    speaking=false;callOff('कॉल बंद — फिर बात करने के लिए कॉल दबाओ');
+    return;
+  }
+  callOn=true;recFails=0;
+  this.classList.add('on');this.textContent='बंद';
+  var hi='सलाम खान दोस्त, मैं मोटू हूँ। बोलो, मैं सुन रहा हूँ।';
+  typeText(hi,function(){speak(hi,function(){if(callOn)startRec()})});
 };
 $('langBtn').onclick=function(){lang=lang==='ur-PK'?'hi-IN':'ur-PK';this.textContent=lang==='ur-PK'?'اردو':'हिंदी'};
-$('voiceBtn').onclick=function(){voiceOn=!voiceOn;this.textContent='आवाज़: '+(voiceOn?'चालू':'बंद');if(!voiceOn){try{speechSynthesis.cancel()}catch(e){}}};
-function sendText(){var t=$('textIn').value.trim();if(!t)return;$('textIn').value='';ask(cleanStars(t))}
+$('voiceBtn').onclick=function(){voiceOn=!voiceOn;this.textContent='आवाज़: '+(voiceOn?'चालू':'बंद');
+  if(!voiceOn){try{speechSynthesis.cancel()}catch(e){}speaking=false}};
+function sendText(){var t=$('textIn').value.trim();if(!t)return;$('textIn').value='';ask(cleanStars(t),false)}
 $('sendBtn').onclick=sendText;
-$('buildBtn').onclick=function(){ask('मोटू, मुझे एक नई वेबसाइट/ऐप बनानी है। पहले मुझसे पूछो कैसी बनानी है, फिर डेमो बनाकर दिखाओ, मेरी OK के बाद ही लगाना।')};
+$('buildBtn').onclick=function(){ask('मोटू, मुझे एक नई वेबसाइट/ऐप बनानी है। पहले मुझसे पूछो कैसी बनानी है, फिर डेमो बनाकर दिखाओ, मेरी OK के बाद ही लगाना।',false)};
 $('textIn').addEventListener('keydown',function(e){if(e.key==='Enter')sendText()});
 </script>
 </body>
