@@ -186,8 +186,22 @@ function pickVoice(){
     if(s>bestScore){bestScore=s;best=v}});
   return best;
 }
+var nativeSpeakFinish=null;
+window.__motuNativeSpoken=function(){if(nativeSpeakFinish)nativeSpeakFinish()};
+function hasNative(){return !!(window.MotuNative&&window.MotuNative.startListening)}
 function speak(text,after){
-  if(!voiceOn||!window.speechSynthesis){if(after)after();return}
+  if(!voiceOn){if(after)after();return}
+  if(hasNative()&&window.MotuNative.speak){
+    speaking=true;setState('speaking','बोल रहा हूँ…');
+    var ndone=false,niv=null;
+    nativeSpeakFinish=function(){if(ndone)return;ndone=true;speaking=false;nativeSpeakFinish=null;if(niv)clearTimeout(niv);if(after)after()};
+    niv=setTimeout(function(){if(nativeSpeakFinish)nativeSpeakFinish()},
+      Math.min(60000,6000+String(text).length*220));
+    try{window.MotuNative.speak(String(text).replace(/[*#]/g,''),lang)}
+    catch(e){if(nativeSpeakFinish)nativeSpeakFinish()}
+    return;
+  }
+  if(!window.speechSynthesis){if(after)after();return}
   try{speechSynthesis.cancel()}catch(e){}
   var u=new SpeechSynthesisUtterance(String(text).replace(/[*#]/g,''));
   u.lang=lang;var v=pickVoice();if(v)u.voice=v;u.rate=.96;u.pitch=1.05;
@@ -210,14 +224,61 @@ function callOff(msg){
   callOn=false;recBusy=false;
   $('callBtn').classList.remove('on');$('callBtn').textContent='कॉल';
   try{if(rec)rec.stop()}catch(e){}
+  try{if(hasNative()&&window.MotuNative.stopListening)window.MotuNative.stopListening()}catch(e){}
   setState('idle',msg||'कॉल बंद — फिर कॉल दबाओ');
 }
 function restartRec(ms){
   if(!callOn||speaking)return;
   setTimeout(startRec,ms||500);
 }
+/* native APK bridge callbacks (window.MotuNative) */
+var nativeMode=null;
+window.__motuNativePartial=function(t){
+  var shown=cleanStars(t||'');
+  if(shown){clearTyping();$('typed').textContent='तुमने कहा: '+shown}
+};
+window.__motuNativeResult=function(t){
+  var text=cleanStars(t||'');
+  if(nativeMode==='vn'){
+    if(text)vnTranscript=(vnTranscript+' '+text).trim();
+    if(vnRecording)setTimeout(function(){
+      if(vnRecording&&hasNative()){try{window.MotuNative.startListening(lang)}catch(e){}}
+    },350);
+    return;
+  }
+  recBusy=false;
+  if(!callOn||askBusy)return;
+  recFails=0;
+  if(text)ask(text);else restartRec(400);
+};
+window.__motuNativeError=function(msg){
+  if(nativeMode==='vn'){
+    if(vnRecording&&msg!=='permission')setTimeout(function(){
+      if(vnRecording&&hasNative()){try{window.MotuNative.startListening(lang)}catch(e){}}
+    },700);
+    return;
+  }
+  recBusy=false;
+  if(!callOn)return;
+  if(msg==='permission'){
+    callOff('माइक की इजाज़त दो — Allow दबाओ, फिर कॉल दबाओ');
+    typeText('खान दोस्त, माइक की इजाज़त नहीं मिली। Allow दबाओ, फिर हरा कॉल बटन दबाओ।',function(){});
+    return;
+  }
+  recFails++;
+  if(recFails>=4){callOff('आवाज़ नहीं सुनी — फिर कॉल दबाकर बोलो');return}
+  setState('listening','आवाज़ नहीं सुनी — फिर बोलो खान दोस्त');
+  restartRec(800+recFails*400);
+};
 function startRec(){
   if(!callOn||speaking||recBusy||askBusy)return;
+  if(hasNative()){
+    nativeMode='call';recBusy=true;
+    setState('listening','सुन रहा हूँ… बोलो खान दोस्त');
+    try{window.MotuNative.startListening(lang)}
+    catch(e){recBusy=false;restartRec(1000)}
+    return;
+  }
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){
     callOff('इस ऐप में सुनना नहीं चला — वॉइस मैसेज दबाओ');
@@ -301,6 +362,11 @@ function vnStopTracks(){if(vnStream){vnStream.getTracks().forEach(function(t){t.
   if(vnTimer){clearInterval(vnTimer);vnTimer=null}}
 function vnTranscribeStart(){
   vnTranscript='';
+  if(hasNative()){
+    nativeMode='vn';
+    try{window.MotuNative.startListening(lang)}catch(e){}
+    return;
+  }
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR)return;
   try{
@@ -326,7 +392,7 @@ function vnFinish(blob,durSec){
   var url=blob?URL.createObjectURL(blob):null;
   var audio=url?new Audio(url):null;
   addVoiceBubble('me',durSec,transcript||'(आवाज़ साफ़ नहीं सुनी)',function(btn){
-    if(!audio)return;
+    if(!audio){if(transcript){btn.textContent='⏸';speak(transcript,function(){btn.textContent='▶'})}return}
     if(audio.paused){audio.play();btn.textContent='⏸';audio.onended=function(){btn.textContent='▶'}}
     else{audio.pause();btn.textContent='▶'}
   });
@@ -338,6 +404,13 @@ function vnFinish(blob,durSec){
 }
 function vnStart(){
   if(callOn)callOff();
+  if(hasNative()){
+    /* APK: native sunna hi voice note hai, mic takrao nahi */
+    vnRecording=true;vnStart=Date.now();vnSetBtn();vnTimer=setInterval(vnSetBtn,500);
+    setState('listening','सुन रहा हूँ… बोलो, फिर भेजो दबाओ');
+    vnTranscribeStart();vnRec={fallback:true};
+    return;
+  }
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){
     var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(!SR){
@@ -369,6 +442,7 @@ function vnStart(){
   });
 }
 function vnStop(){
+  try{if(hasNative()&&window.MotuNative.stopListening)window.MotuNative.stopListening()}catch(e){}
   if(vnSR){var s=vnSR;vnSR=null;try{s.onend=null;s.stop()}catch(e){}}
   if(vnRec&&vnRec.fallback){
     var dur=(Date.now()-vnStart)/1000;
@@ -423,6 +497,7 @@ $('callBtn').onclick=function(){
   if(callOn){
     try{if(rec)rec.stop()}catch(e){}
     try{speechSynthesis.cancel()}catch(e){}
+    try{if(hasNative()&&window.MotuNative.stopSpeaking)window.MotuNative.stopSpeaking()}catch(e){}
     speaking=false;callOff('कॉल बंद — फिर बात करने के लिए कॉल दबाओ');
     return;
   }
@@ -433,7 +508,9 @@ $('callBtn').onclick=function(){
 };
 $('langBtn').onclick=function(){lang=lang==='ur-PK'?'hi-IN':'ur-PK';this.textContent=lang==='ur-PK'?'اردو':'हिंदी'};
 $('voiceBtn').onclick=function(){voiceOn=!voiceOn;this.textContent='आवाज़: '+(voiceOn?'चालू':'बंद');
-  if(!voiceOn){try{speechSynthesis.cancel()}catch(e){}speaking=false}};
+  if(!voiceOn){try{speechSynthesis.cancel()}catch(e){}
+    try{if(hasNative()&&window.MotuNative.stopSpeaking)window.MotuNative.stopSpeaking()}catch(e){}
+    speaking=false}};
 function sendText(){var t=$('textIn').value.trim();if(!t)return;$('textIn').value='';ask(cleanStars(t),false)}
 $('sendBtn').onclick=sendText;
 $('buildBtn').onclick=function(){ask('मोटू, मुझे एक नई वेबसाइट/ऐप बनानी है। पहले मुझसे पूछो कैसी बनानी है, फिर डेमो बनाकर दिखाओ, मेरी OK के बाद ही लगाना।',false)};
