@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>मोटू — खान का असिस्टेंट</title>
+<link rel="preconnect" href="https://image.pollinations.ai">
+<link rel="dns-prefetch" href="https://image.pollinations.ai">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -86,7 +88,7 @@ body[data-state="speaking"] #dot{background:#ff6fb5}
 </style>
 </head>
 <body data-state="idle">
-<div id="top"><span id="v4">v6</span><div id="avatarWrap" title="मोटू को जगाओ"><img id="avatar" src="motu.webp" alt="मोटू"><span class="eyelid" id="lidL"></span><span class="eyelid" id="lidR"></span><span id="mouth"></span><span id="zzz">Zzz</span></div><h1>मोटू</h1>
+<div id="top"><span id="v4">v7 ⚡</span><div id="avatarWrap" title="मोटू को जगाओ"><img id="avatar" src="motu.webp" alt="मोटू"><span class="eyelid" id="lidL"></span><span class="eyelid" id="lidR"></span><span id="mouth"></span><span id="zzz">Zzz</span></div><h1>मोटू</h1>
 <div id="status"><span id="dot"></span><span id="statusText">ऑनलाइन · बात करने के लिए तैयार</span></div></div>
 <div id="chatLog" aria-live="polite"></div>
 <div id="errBox" role="alert"></div>
@@ -108,7 +110,7 @@ body[data-state="speaking"] #dot{background:#ff6fb5}
 <div id="chatRow"><button id="plusBtn" aria-label="फंक्शन">+</button>
 <div id="inputWrap"><input id="textIn" placeholder="Message" autocomplete="off">
 <button id="micBtn" aria-label="वॉइस मैसेज">🎤</button><button id="sendBtn" aria-label="भेजो">↑</button></div></div>
-<div id="bottom"><button id="retryBtn">फिर कोशिश करो</button><div id="brain">v6 · मुफ़्त दिमाग़ · पासवर्ड यहाँ मत भेजो</div></div>
+<div id="bottom"><button id="retryBtn">फिर कोशिश करो</button><div id="brain">v7 ⚡ तेज़ दिमाग़ · पासवर्ड यहाँ मत भेजो</div></div>
 
 <script>
 window.__motuErr=function(m){try{var b=document.getElementById('errBox');if(b){b.style.display='block';b.textContent='मसला आया खान दोस्त: '+m+' — फिर कोशिश करो, न चले तो इस स्क्रीन का फोटो ब्लैकू को भेजो।';}}catch(e){}};
@@ -485,7 +487,7 @@ function httpJSON(method,url,body){
   return new Promise(function(resolve,reject){
     if(window.fetch){
       var ctrl=('AbortController' in window)?new AbortController():null;
-      var killer=ctrl?setTimeout(function(){try{ctrl.abort()}catch(e){}},30000):null;
+      var killer=ctrl?setTimeout(function(){try{ctrl.abort()}catch(e){}},20000):null;
       fetch(url,{method:method,headers:{'Content-Type':'application/json'},
         body:body?JSON.stringify(body):undefined,signal:ctrl?ctrl.signal:undefined})
       .then(function(r){if(killer)clearTimeout(killer);
@@ -494,7 +496,7 @@ function httpJSON(method,url,body){
       .catch(function(e){if(killer)clearTimeout(killer);reject(e)});
       return;
     }
-    var x=new XMLHttpRequest();x.open(method,url,true);x.timeout=30000;
+    var x=new XMLHttpRequest();x.open(method,url,true);x.timeout=20000;
     x.setRequestHeader('Content-Type','application/json');
     x.onload=function(){var d=null;try{d=JSON.parse(x.responseText)}catch(e){}
       resolve({ok:x.status>=200&&x.status<300,st:x.status,d:d})};
@@ -513,9 +515,9 @@ function ask(text,fromVoice,online){
   if(!fromVoice)addTextBubble('me',text);
   clearTyping();makeTypingBubble(); /* typing indicator */
   var t0=Date.now();
-  setState('thinking','सोच रहा हूँ…');
+  setState('thinking','10 दिमाग़ सोच रहे हैं…');
   thinkTimer=setInterval(function(){
-    $('statusText').textContent='सोच रहा हूँ… '+Math.round((Date.now()-t0)/1000)+' सेकंड'},1000);
+    $('statusText').textContent='10 दिमाग़ सोच रहे हैं… '+Math.round((Date.now()-t0)/1000)+' सेकंड'},500);
   var watchdog=setTimeout(function(){if(askBusy&&Date.now()-askStarted>=34000)fail('जवाब में देर हो गई खान दोस्त। फिर कोशिश करो।')},34000);
   var settled=false;
   function fail(msg){
@@ -525,11 +527,11 @@ function ask(text,fromVoice,online){
     $('retryBtn').style.display='block';
     typeText(msg,function(){setState('idle','फिर कोशिश करो खान दोस्त')});
   }
-  function done(reply,brain){
+  function done(reply,brain,ms){
     if(settled)return;settled=true;
     askBusy=false;
     if(watchdog)clearTimeout(watchdog);
-    if(brain)$('brain').textContent='दिमाग़: '+brain+(online?' · ऑनलाइन जानकारी':'')+' · पासवर्ड मत भेजो';
+    if(brain)$('brain').textContent='दिमाग़: '+brain+(ms?' · '+(ms/1000).toFixed(1)+'s':'')+(online?' · ऑनलाइन जानकारी':'')+' · पासवर्ड मत भेजो';
     chatHistory.push({role:'assistant',content:reply});
     clearTyping();
     addVoiceBubble('motu',Math.max(2,reply.length/14),reply,function(btn){
@@ -538,11 +540,11 @@ function ask(text,fromVoice,online){
     try{localStorage.setItem('motuHistory',JSON.stringify(chatHistory.slice(-40)))}catch(e){}
     speak(reply,function(){if(callOn)startRec();else setState('idle','बात करने के लिए तैयार')});
   }
-  httpJSON('POST','/api/chat',{messages:chatHistory.slice(-24),online:!!online})
+  httpJSON('POST','/api/chat',{messages:chatHistory.slice(-12),online:!!online})
   .then(function(x){
     if(x.st===401){fail('सर्वर अटक गया खान दोस्त। फिर कोशिश करो।');return}
     if(!x.ok||!(x.d&&x.d.reply)){fail((x.d&&x.d.error)||'दिमाग अभी जवाब नहीं दे रहा खान दोस्त। फिर कोशिश करो।');return}
-    done(x.d.reply,x.d.brain);
+    done(x.d.reply,x.d.brain,x.d.ms);
   })
   .catch(function(e){fail(e&&e.name==='AbortError'?'जवाब में देर हो गई खान दोस्त। फिर कोशिश करो।':'नेट या दिमाग अटक गया खान दोस्त। फिर कोशिश करो।')});
 }
