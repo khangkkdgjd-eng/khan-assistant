@@ -48,7 +48,9 @@ body[data-state="listening"] #avatar{box-shadow:0 0 0 3px #37d67a,0 3px 12px rgb
 body.speaking #avatar{box-shadow:0 0 0 3px var(--accent,#ff6fb5),0 3px 12px rgba(0,0,0,.18)}
 body.customDP #mouth,body.customDP .eyelid{display:none}
 .demoCard{background:#fff;border:2px solid #ffd76a;border-radius:16px;padding:10px;margin-top:6px}
-.demoCard video,.demoCard img{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#111}
+.demoCard video{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#111}
+.demoCard img.demoFull{width:100%;height:auto;max-height:none;object-fit:contain;border-radius:12px;background:#f4f4f6;display:block}
+.demoCircle{width:150px;height:150px;border-radius:50%;object-fit:cover;object-position:50% 50%;display:block;margin:8px auto;border:3px solid #ffd76a}
 .demoCard iframe{width:100%;height:300px;border:1px solid #e2e2e6;border-radius:12px;background:#fff}
 .demoBtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .demoBtn{border:0;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:800;cursor:pointer}
@@ -96,7 +98,7 @@ body[data-state="speaking"] #dot{background:#ff6fb5}
 </style>
 </head>
 <body data-state="idle">
-<div id="top"><span id="v4">v17 🧠</span><div id="avatarWrap" title="मोटू को जगाओ"><img id="avatar" src="motu.webp" alt="मोटू"><span class="eyelid" id="lidL"></span><span class="eyelid" id="lidR"></span><span id="mouth"></span><span id="zzz">Zzz</span></div><h1 id="motuName">मोटू</h1>
+<div id="top"><span id="v4">v18 ✅</span><div id="avatarWrap" title="मोटू को जगाओ"><img id="avatar" src="motu.webp" alt="मोटू"><span class="eyelid" id="lidL"></span><span class="eyelid" id="lidR"></span><span id="mouth"></span><span id="zzz">Zzz</span></div><h1 id="motuName">मोटू</h1>
 <div id="status"><span id="dot"></span><span id="statusText">ऑनलाइन · बात करने के लिए तैयार</span></div></div>
 <div id="chatLog" aria-live="polite"></div>
 <div id="errBox" role="alert"></div>
@@ -125,7 +127,7 @@ body[data-state="speaking"] #dot{background:#ff6fb5}
 <div id="chatRow"><button id="plusBtn" aria-label="फंक्शन">+</button>
 <div id="inputWrap"><input id="textIn" placeholder="Message" autocomplete="off">
 <button id="micBtn" aria-label="वॉइस मैसेज">🎤</button><button id="sendBtn" aria-label="भेजो">↑</button></div></div>
-<div id="bottom"><button id="retryBtn">फिर कोशिश करो</button><div id="brain">v17 🧠 Blacku wala dimag · एक photo, एक demo, हाँ = seedha live · पासवर्ड यहाँ मत भेजो</div></div>
+<div id="bottom"><button id="retryBtn">फिर कोशिश करो</button><div id="brain">v18 ✅ एक photo, एक demo, हाँ = seedha live · पासवर्ड यहाँ मत भेजो</div></div>
 
 <script>
 window.__motuErr=function(m){try{var b=document.getElementById('errBox');if(b){b.style.display='block';b.textContent='मसला आया खान दोस्त: '+m+' — फिर कोशिश करो, न चले तो फिर कोशिश करो।';}}catch(e){}};
@@ -253,8 +255,7 @@ function ownerCodeAsk(done){
       httpJSON('POST','/api/owner/set-code',{ownerCode:code}).then(function(y){
         if(y.ok&&y.d&&y.d.ok){
           try{localStorage.setItem('motuOwnerCode',code)}catch(e){}
-          motuSay(y.d.message||'मालिक कोड set हो गया खान दोस्त 🔐');
-          done(code);
+          done(code); /* v18: code set = pending demo auto deploy, dobara haan nahi */
         }else if(y.d&&y.d.code==='OWNER_CODE_SET'){promptExisting()}
         else motuSay((y.d&&y.d.error)||'मालिक कोड set नहीं हुआ खान दोस्त, फिर कोशिश करो।');
       }).catch(function(){motuSay('मालिक कोड set नहीं हुआ खान दोस्त, net check करके फिर कोशिश करो।')});
@@ -317,9 +318,9 @@ function deployLive(d,btn){
       return;}
   }
   workState='deploying';deployInFlight=true;
-  progressSay('⏳ खान दोस्त, लग रहा है…\n✅ फोटो save है\n✅ डेमो पर तुम्हारी हाँ मिल गई\n⏳ live लगा रहा हूँ, check करके बताऊँगा');
+  progressSay('⏳ लग रहा है खान दोस्त, check करके बताऊँगा।');
   ownerAskFail=function(){deployInFlight=false;workState=pendingDemo?'demo':'idle';
-    progressSay('खान दोस्त, मालिक कोड के बिना live नहीं लगेगा। डेमो ऊपर है, कोड डालकर ✅ हाँ लगाओ दबाओ।')};
+    progressSay('मालिक कोड चाहिए खान दोस्त।')};
   ownerCodeAsk(function(code){
     ownerAskFail=null;
     if(btn){btn.disabled=true;btn.textContent='⏳ live लग रहा है…'}
@@ -343,7 +344,7 @@ function deployLive(d,btn){
               function(){setState('idle','बात करने के लिए तैयार')});
           else if(x.d.build&&x.d.logoHash){
             var b=bubbleRow('motu');
-            b.textContent='1-2 minute बाद ये दबाओ खान दोस्त, मैं फिर check करके सच बताऊँगा:';
+            b.textContent='1-2 minute बाद ये दबाओ खान दोस्त:';
             var cb=document.createElement('button');cb.className='copyBtn';
             cb.textContent='🔎 फिर check करो';
             cb.onclick=function(){deployVerifyAgain(d,x.d.build,x.d.logoHash,cb)};
@@ -356,17 +357,17 @@ function deployLive(d,btn){
         }else{
           workState='failed';
           var msg=(x.d&&x.d.error)||'live नहीं लगा खान दोस्त।';
-          msg=String(msg).replace(/फोटो फिर भेजो[^।]*।?/g,'').replace(/🚀 दबाओ/g,'✅ हाँ लगाओ दबाओ');
+          msg=String(msg).replace(/ये फोटो पहले वाली DP जैसी ही है[^\n]*/g,'DP लग रही है खान दोस्त।').replace(/फोटो फिर भेजो[^।]*।?/g,'').replace(/🚀 दबाओ/g,'✅ हाँ लगाओ दबाओ');
           if(x.d&&(x.d.code==='OWNER_CODE_WRONG'||x.d.code==='OWNER_CODE_NOT_SET')){
             try{localStorage.removeItem('motuOwnerCode')}catch(e){}}
-          progressSay('❌ '+msg+'\nफोटो save है, डेमो ऊपर है — ✅ हाँ लगाओ फिर दबाओगे तो वही फोटो लगेगी।');
+          progressSay('❌ '+msg);
           speak('खान दोस्त, live नहीं लगा। ऊपर सच लिखा है, देखो।',
             function(){setState('idle','बात करने के लिए तैयार')});
         }
       }).catch(function(){
         deployInFlight=false;workState='failed';
         if(btn){btn.disabled=false;btn.textContent='✅ हाँ लगाओ'}
-        progressSay('❌ live नहीं लगा खान दोस्त, net अटका है। फोटो save है — ✅ हाँ लगाओ फिर दबाओगे तो वही फोटो लगेगी।');
+        progressSay('❌ live नहीं लगा खान दोस्त, net अटका है।');
       });
     }
     var photoB64='';
@@ -468,11 +469,11 @@ function showDemo(d){
   var b=bubbleRow('motu');
   var card=document.createElement('div');card.className='demoCard';
   var head=document.createElement('div');
-  head.textContent='🎬 डेमो — '+d.app+'\n'+d.title+(d.lines?'\n'+d.lines:'')+'\n📁 फ़ाइल: '+(d.file||fileFor(d.app,d.type,d.title+' '+(d.lines||'')))
-    +'\n\nये डेमो है खान दोस्त। ठीक लगे तो ✅ हाँ लगाओ दबाओ — मैं seedha live लगाऊँगा।';
+  head.textContent='🎬 डेमो — '+d.app+' '+d.title;
   card.appendChild(head);
   if(d.videoUrl){var v=document.createElement('video');v.src=d.videoUrl;v.controls=true;v.playsInline=true;v.loop=true;card.appendChild(v)}
-  if(d.imgUrl){var im=document.createElement('img');im.src=d.imgUrl;im.alt='डेमो फोटो';card.appendChild(im)}
+  if(d.imgUrl){var im=document.createElement('img');im.className='demoFull';im.src=d.imgUrl;im.alt='पूरी फोटो';card.appendChild(im);
+    if(d.type==='dp'){var ci=document.createElement('img');ci.className='demoCircle';ci.src=d.photoDataUrl||d.imgUrl;ci.alt='DP circle';card.appendChild(ci)}}
   if(d.html){var fr=document.createElement('iframe');fr.setAttribute('sandbox','allow-scripts');
     try{fr.srcdoc=d.html}catch(e){fr.src=URL.createObjectURL(new Blob([d.html],{type:'text/html'}))}card.appendChild(fr)}
   if(d.beforeAfter){var ba=document.createElement('div');
@@ -484,7 +485,7 @@ function showDemo(d){
   no.onclick=function(){demoNo()};
   btns.appendChild(ok);btns.appendChild(no);
   card.appendChild(btns);b.appendChild(card);scrollLog();
-  speak('ये लो खान दोस्त, डेमो तैयार है। ठीक लगे तो हाँ लगाओ दबाओ, मैं seedha live लगाऊँगा।',
+  speak('डेमो तैयार है खान दोस्त, ठीक लगे तो हाँ लगाओ दबाओ।',
     function(){setState('idle','डेमो देखो खान दोस्त')});
 }
 function demoNo(){
@@ -1216,7 +1217,10 @@ $('textIn').addEventListener('keydown',function(e){if(e.key==='Enter')sendText()
 $('textIn').addEventListener('input',function(){var has=this.value.trim().length>0;
   $('sendBtn').style.display=has?'block':'none';$('micBtn').style.display=has?'none':'block'});
 $('plusBtn').onclick=function(){$('menu').classList.toggle('open')};
-$('ownerCodeBtn').onclick=function(){$('menu').classList.remove('open');ownerCodeAsk(function(){motuSay('मालिक कोड तैयार है खान दोस्त 🔐 डेमो पर ✅ हाँ लगाओ दबाओगे तो मैं seedha live लगाऊँगा।')})};
+$('ownerCodeBtn').onclick=function(){$('menu').classList.remove('open');
+  ownerCodeAsk(function(){
+    if(pendingDemo&&!deployInFlight){demoOK();return} /* v18 auto deploy */
+    motuSay('मालिक कोड तैयार है खान दोस्त 🔐')})};
 
 /* photo/video attach */
 var ATTACH_MAX=25*1024*1024;
