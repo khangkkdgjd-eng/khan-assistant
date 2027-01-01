@@ -7,89 +7,71 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#17121f;color:#fff;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:7px 10px calc(7px + env(safe-area-inset-bottom))}
-#top{width:min(96vw,430px);display:flex;align-items:center;justify-content:space-between;gap:8px}
-h1{font-size:16px;font-weight:800;white-space:nowrap}
-.sub{font-size:10px;color:#cbb8e8;white-space:nowrap}
-#status{background:#2a1f3d;border:1px solid #4a3670;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;min-height:28px;display:flex;align-items:center;gap:7px;max-width:58%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f7f7f5;color:#1c1c1e;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
+#top{width:min(96vw,430px);display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0 6px;flex:none;position:relative}
+#avatar{width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:50% 22%;box-shadow:0 3px 12px rgba(0,0,0,.18);animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+body[data-state="thinking"] #avatar{animation:think 1.6s ease-in-out infinite}
+@keyframes think{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-2px)}}
+body[data-state="listening"] #avatar{box-shadow:0 0 0 3px #37d67a,0 3px 12px rgba(0,0,0,.18)}
+h1{font-size:17px;font-weight:800}
+#status{font-size:11px;color:#8a8a8e;display:flex;align-items:center;gap:5px;max-width:92%}
+#dot{width:8px;height:8px;border-radius:50%;background:#c7c7cc;flex:none}
+body[data-state="listening"] #dot{background:#37d67a}
+body[data-state="thinking"] #dot{background:#ffb020}
+body[data-state="working"] #dot{background:#4da3ff}
+body[data-state="speaking"] #dot{background:#ff6fb5}
 #statusText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#dot{width:9px;height:9px;border-radius:50%;background:#8b7bb5;flex:none}
-body[data-state="listening"] #dot{background:#37d67a;box-shadow:0 0 10px #37d67a}
-body[data-state="thinking"] #dot{background:#ffb020;box-shadow:0 0 10px #ffb020}
-body[data-state="working"] #dot{background:#4da3ff;box-shadow:0 0 10px #4da3ff}
-body[data-state="speaking"] #dot{background:#ff6fb5;box-shadow:0 0 10px #ff6fb5}
-#motuWrap{height:17vh;height:17dvh;max-height:140px;min-height:92px;aspect-ratio:4/3.4;margin-top:6px;border-radius:18px;overflow:hidden;box-shadow:0 8px 26px rgba(0,0,0,.55);line-height:0;flex:none}
-#motu{width:100%;height:100%;object-fit:cover;object-position:50% 22%;transform-origin:50% 88%;animation:bob 3.2s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-4px) rotate(-1deg)}55%{transform:translateY(0) rotate(.6deg)}80%{transform:translateY(-2px) rotate(1deg)}}
-body[data-state="thinking"] #motu{animation:think 1.6s ease-in-out infinite}
-@keyframes think{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg) translateY(-3px)}}
-body[data-state="working"] #motu{animation:work .34s ease-in-out infinite}
-@keyframes work{0%,100%{transform:translateY(0) rotate(-.8deg)}50%{transform:translateY(2px) rotate(.8deg)}}
-body[data-state="speaking"] #motu{animation:speak .9s ease-in-out infinite}
-@keyframes speak{0%,100%{transform:scale(1)}50%{transform:scale(1.02) translateY(-2px)}}
-body[data-state="listening"] #motuWrap{box-shadow:0 0 0 3px #37d67a,0 8px 26px rgba(0,0,0,.55)}
-#typing{width:min(96vw,430px);background:#fff;color:#111;border-radius:14px;padding:10px 12px 12px;margin-top:7px;height:96px;flex:none;overflow-y:auto;font-size:15px;line-height:1.55;scroll-padding-top:22px;box-shadow:inset 0 0 0 2px #e7ddf5}
-#typing .who{position:sticky;top:-10px;background:#fff;padding:2px 0 3px;font-size:10px;font-weight:800;color:#7a5fb0;letter-spacing:.3px}
-#typed{color:#111;white-space:pre-wrap;word-break:break-word}
-#caret{display:inline-block;width:2px;height:1em;background:#111;vertical-align:-2px;animation:blink .8s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-#kbd{width:min(96vw,430px);background:#241a36;border:1px solid #4a3670;border-radius:12px;padding:5px;margin-top:6px;flex:none}
-.krow{display:flex;gap:3px;justify-content:center;margin-bottom:3px}
-.krow:last-child{margin-bottom:0}
-.key{flex:1;max-width:36px;height:19px;background:#3a2a57;color:#e9defc;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;box-shadow:0 2px 0 #1c1330;transition:transform .05s,background .05s}
-.key.space{max-width:150px;flex:4}
-.key.press{background:#ffb020;color:#241a36;transform:translateY(2px);box-shadow:0 0 0 #1c1330}
-#chatLog{width:min(96vw,430px);margin-top:6px;display:flex;flex-direction:column;gap:5px;flex:1;min-height:38px;overflow-y:auto;padding:2px}
-.bubble{max-width:88%;padding:7px 10px;border-radius:14px;font-size:13px;line-height:1.4;word-break:break-word}
-.bubble.me{align-self:flex-end;background:#14532d;border-bottom-right-radius:5px}
-.bubble.motu{align-self:flex-start;background:#2a1f3d;border:1px solid #4a3670;border-bottom-left-radius:5px}
-.bubble .who2{font-size:9px;font-weight:800;color:#cbb8e8;margin-bottom:2px}
-.vnRow{display:flex;align-items:center;gap:8px}
-.vnPlay{width:34px;height:34px;flex:none;border-radius:50%;border:0;background:#22b45e;color:#fff;font-size:14px;cursor:pointer}
-.bubble.motu .vnPlay{background:#ffb020;color:#241a36}
-.vnBars{letter-spacing:2px;color:#9fe8bb;font-size:12px}
-.bubble.motu .vnBars{color:#ffd27a}
-.vnDur{font-size:11px;color:#e9defc;font-weight:700}
-.vnText{margin-top:4px;font-size:12px;color:#f3ecff}
-#controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;width:min(96vw,430px);margin-top:6px;flex:none}
-.fnBtn{background:#2a1f3d;color:#f3ecff;border:1px solid #5a4490;border-radius:13px;padding:9px 4px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
-#callBtn{background:#22b45e;color:#fff;border:0;box-shadow:0 5px 16px rgba(34,180,94,.45)}
-#callBtn.on{background:#e23b3b;box-shadow:0 5px 16px rgba(226,59,59,.45)}
-.smallBtn{background:#2a1f3d;color:#e9defc;border:1px solid #4a3670;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
-#vnBtn{grid-column:1/-1;background:#e23b6e;color:#fff;border:0;border-radius:15px;padding:13px 14px;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(226,59,110,.5);white-space:nowrap}
-#vnBtn.rec{background:#b91c1c;animation:pulse 1s ease-in-out infinite}
-@keyframes pulse{50%{transform:scale(1.04)}}
-#chatRow{display:flex;gap:7px;width:min(96vw,430px);margin-top:7px;flex:none}
-#textIn{flex:1;background:#241a36;border:1px solid #4a3670;border-radius:999px;color:#fff;padding:10px 14px;font-size:14px;outline:none;min-width:0}
-#sendBtn{background:#ffb020;border:0;border-radius:999px;padding:0 16px;font-weight:800;font-size:13px;color:#241a36;cursor:pointer}
-#errBox{display:none;width:min(96vw,430px);background:#7f1d1d;border:1px solid #ef4444;color:#fff;border-radius:12px;padding:8px 11px;margin-top:6px;font-size:12px;font-weight:700;flex:none;word-break:break-word}
+#v4{position:absolute;right:2px;top:6px;font-size:10px;color:#b0b0b5;font-weight:700}
+#chatLog{width:min(96vw,430px);flex:1;min-height:60px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px}
+.row{display:flex;gap:6px;align-items:flex-end;max-width:92%}
+.row.me{align-self:flex-end;flex-direction:row-reverse}
+.row.motu{align-self:flex-start}
+.miniAv{width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:50% 22%;flex:none}
+.bubble{padding:9px 12px;border-radius:18px;font-size:14px;line-height:1.5;word-break:break-word;white-space:pre-wrap}
+.bubble.me{background:#f3e9d2;border-bottom-right-radius:5px}
+.bubble.motu{background:#ececf0;border-bottom-left-radius:5px}
+.vnRow{display:flex;align-items:center;gap:8px;min-width:190px}
+.vnPlay{width:34px;height:34px;flex:none;border-radius:50%;border:0;background:#1c1c1e;color:#fff;font-size:13px;cursor:pointer}
+.vnBars{display:flex;align-items:center;gap:2.5px;height:26px;flex:1}
+.vnBars i{display:block;width:3px;border-radius:2px;background:#9a9aa0}
+.vnDur{font-size:12px;color:#6e6e73;font-weight:600}
+.vnText{margin-top:5px;font-size:13px}
+#errBox{display:none;width:min(96vw,430px);background:#fdecec;border:1px solid #f3b3b3;color:#8a1f1f;border-radius:12px;padding:8px 11px;margin-top:5px;font-size:12px;font-weight:700;flex:none;word-break:break-word}
+#menu{display:none;width:min(96vw,430px);flex-wrap:wrap;gap:6px;padding:7px 2px 2px;flex:none}
+#menu.open{display:flex}
+.fnBtn{background:#fff;color:#1c1c1e;border:1px solid #e2e2e6;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+#callBtn.on{background:#e23b3b;color:#fff;border-color:#e23b3b}
+#chatRow{display:flex;gap:7px;align-items:center;width:min(96vw,430px);margin-top:7px;flex:none}
+#plusBtn{width:42px;height:42px;flex:none;border-radius:50%;border:1px solid #e2e2e6;background:#fff;font-size:22px;color:#1c1c1e;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+#inputWrap{flex:1;display:flex;align-items:center;background:#fff;border:1px solid #e2e2e6;border-radius:999px;padding:4px 6px 4px 16px;box-shadow:0 1px 5px rgba(0,0,0,.05);min-width:0}
+#textIn{flex:1;border:0;outline:none;font-size:15px;background:transparent;min-width:0;color:#1c1c1e}
+#micBtn{width:36px;height:36px;flex:none;border-radius:50%;border:0;background:transparent;font-size:19px;cursor:pointer}
+#micBtn.rec{background:#e23b3b;color:#fff;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+#sendBtn{display:none;width:36px;height:36px;flex:none;border-radius:50%;border:0;background:#1c1c1e;color:#fff;font-size:17px;cursor:pointer}
 #bottom{width:min(96vw,430px);display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px;flex:none}
 #retryBtn{display:none;background:#e23b3b;color:#fff;border:0;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:800;cursor:pointer}
-#brain{font-size:10px;color:#9d8bc4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#buildBtn{background:none;border:0;color:#ffd27a;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;padding:2px}
-.hidden{display:none!important}
-@media (max-height:700px){#motuWrap{height:13dvh;min-height:76px}#typing{height:84px}.key{height:14px}.fnBtn{padding:7px 3px;font-size:11px}#vnBtn{padding:10px;font-size:14px}}
+#brain{font-size:10px;color:#b0b0b5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body data-state="idle">
-<div id="top"><div><h1>मोटू — खान का असिस्टेंट</h1><div class="sub">मालिक: खान · सिर्फ़ तुम्हारा · v3</div></div>
-<div id="status"><span id="dot"></span><span id="statusText">बात करने के लिए तैयार</span></div></div>
-<div id="motuWrap"><img id="motu" src="motu.webp" alt="मोटू कंप्यूटर पर काम करता हुआ"></div>
-<div id="typing"><div class="who">मोटू टाइप कर रहा है</div><span id="typed"></span><span id="caret"></span></div>
-<div id="kbd" aria-hidden="true"></div>
-<div id="errBox" role="alert"></div>
+<div id="top"><span id="v4">v4</span><img id="avatar" src="motu.webp" alt="मोटू"><h1>मोटू</h1>
+<div id="status"><span id="dot"></span><span id="statusText">ऑनलाइन · बात करने के लिए तैयार</span></div></div>
 <div id="chatLog" aria-live="polite"></div>
-<div id="controls">
-  <button id="vnBtn">🎤 वॉइस मैसेज भेजो</button>
+<div id="errBox" role="alert"></div>
+<div id="menu">
   <button class="fnBtn" id="callBtn">📞 कॉल</button>
-  <button class="fnBtn" id="chatBtn">💬 चैट</button>
   <button class="fnBtn" id="onlineBtn">🌐 ऑनलाइन जानकारी</button>
   <button class="fnBtn" id="buildBtn">🛠 नई वेबसाइट/ऐप</button>
   <button class="fnBtn" id="memoryBtn">🧠 याद</button>
   <button class="fnBtn" id="voiceBtn">🔊 आवाज़: चालू</button>
+  <button class="fnBtn" id="langBtn">اردو</button>
 </div>
-<div id="chatRow"><input id="textIn" placeholder="यहाँ लिखो खान दोस्त…" autocomplete="off"><button id="sendBtn">भेजो</button></div>
-<div id="bottom"><button id="retryBtn">फिर कोशिश करो</button><div id="brain">v3 · मुफ़्त दिमाग़ · पासवर्ड यहाँ मत भेजो</div><button class="smallBtn" id="langBtn">اردو</button></div>
+<div id="chatRow"><button id="plusBtn" aria-label="फंक्शन">+</button>
+<div id="inputWrap"><input id="textIn" placeholder="Message" autocomplete="off">
+<button id="micBtn" aria-label="वॉइस मैसेज">🎤</button><button id="sendBtn" aria-label="भेजो">↑</button></div></div>
+<div id="bottom"><button id="retryBtn">फिर कोशिश करो</button><div id="brain">v4 · मुफ़्त दिमाग़ · पासवर्ड यहाँ मत भेजो</div></div>
 
 <script>
 window.__motuErr=function(m){try{var b=document.getElementById('errBox');if(b){b.style.display='block';b.textContent='मसला आया खान दोस्त: '+m+' — फिर कोशिश करो, न चले तो इस स्क्रीन का फोटो ब्लैकू को भेजो।';}}catch(e){}};
@@ -104,44 +86,45 @@ if(!Array.isArray(chatHistory))chatHistory=[];
 var lang='ur-PK',voiceOn=true,callOn=false,rec=null,recBusy=false,speaking=false;
 var typeTimer=null,typeWatch=null,typeGen=0,kbdTimer=null,thinkTimer=null,askBusy=false,askStarted=0,lastFailed='',recFails=0,greeted=false;
 
-var rows=['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'];
-var kbd=$('kbd'),keys=[];
-rows.forEach(function(r){var d=document.createElement('div');d.className='krow';
-  r.split('').forEach(function(ch){var k=document.createElement('div');k.className='key';k.textContent=ch;d.appendChild(k);keys.push(k)});
-  kbd.appendChild(d)});
-var lastRow=document.createElement('div');lastRow.className='krow';
-var sp=document.createElement('div');sp.className='key space';sp.textContent='खान दोस्त';lastRow.appendChild(sp);keys.push(sp);kbd.appendChild(lastRow);
-function pressRandomKey(){var k=keys[Math.floor(Math.random()*keys.length)];if(!k)return;k.classList.add('press');setTimeout(function(){k.classList.remove('press')},120)}
-function kbdStart(){kbdStop();kbdTimer=setInterval(pressRandomKey,150)}
-function kbdStop(){if(kbdTimer){clearInterval(kbdTimer);kbdTimer=null}keys.forEach(function(k){k.classList.remove('press')})}
+function pressRandomKey(){} function kbdStart(){} function kbdStop(){}
 function setState(s,text){document.body.setAttribute('data-state',s);if(text)$('statusText').textContent=text;
   if(s==='working')kbdStart();else kbdStop();
   if(thinkTimer&&s!=='thinking'){clearInterval(thinkTimer);thinkTimer=null}}
 
 /* Typing: har nayi baat par purani typing pehle saaf, phir letter-by-letter.
    Generation counter + watchdog: purani/stuck typing kabhi atakti nahi. */
+var typingRow=null,typedEl=null;
 function clearTyping(){
   typeGen++;
   if(typeTimer){clearInterval(typeTimer);typeTimer=null}
   if(typeWatch){clearTimeout(typeWatch);typeWatch=null}
-  $('typed').textContent='';$('typing').scrollTop=0;
+  if(typingRow&&typingRow.parentNode)typingRow.parentNode.removeChild(typingRow);
+  typingRow=null;typedEl=null;
+}
+function makeTypingBubble(){
+  var row=document.createElement('div');row.className='row motu';
+  var av=document.createElement('img');av.className='miniAv';av.src='motu.webp';av.alt='';
+  var b=document.createElement('div');b.className='bubble motu';
+  var t=document.createElement('span');t.textContent='मोटू टाइप कर रहा है…';
+  b.appendChild(t);row.appendChild(av);row.appendChild(b);
+  $('chatLog').appendChild(row);scrollLog();
+  typingRow=row;typedEl=t;
 }
 function typeText(text,done){
   clearTyping();
-  var gen=typeGen,el=$('typed'),full=String(text||''),i=0,finished=false;
+  makeTypingBubble();var gen=typeGen,el=typedEl,full=String(text||''),i=0,finished=false;
   setState('working','काम कर रहा हूँ…');
   function finish(){
     if(finished||gen!==typeGen)return;finished=true;
     if(typeTimer){clearInterval(typeTimer);typeTimer=null}
     if(typeWatch){clearTimeout(typeWatch);typeWatch=null}
-    el.textContent=full;$('typing').scrollTop=$('typing').scrollHeight;
+    el.textContent=full;scrollLog();typingRow=null;typedEl=null;
     if(done)done();
   }
   if(!full){finish();return}
   typeTimer=setInterval(function(){
     if(gen!==typeGen){clearInterval(typeTimer);return}
-    i+=2;el.textContent=full.slice(0,i);pressRandomKey();
-    $('typing').scrollTop=$('typing').scrollHeight;
+    i+=2;el.textContent=full.slice(0,i);scrollLog();
     if(i>=full.length)finish();
   },26);
   /* watchdog: interval kisi wajah se ruk jaye to poora text dikha kar aage badho */
@@ -149,7 +132,7 @@ function typeText(text,done){
 }
 function greet(){
   if(greeted)return;greeted=true;
-  typeText('सलाम खान दोस्त, मैं मोटू हूँ, तुम्हारा अपना असिस्टेंट। हरा कॉल बटन दबाकर बोलो, या वॉइस मैसेज भेजो, या नीचे लिखो।',
+  typeText('सलाम खान दोस्त, मैं मोटू हूँ, तुम्हारा अपना असिस्टेंट। नीचे माइक दबाकर वॉइस मैसेज भेजो, या लिखकर भेजो। + दबाओगे तो कॉल और बाकी फंक्शन आएँगे।',
     function(){setState('idle','बात करने के लिए तैयार')});
 }
 
@@ -217,7 +200,7 @@ function restartRec(ms){
 var nativeMode=null;
 window.__motuNativePartial=function(t){
   var shown=cleanStars(t||'');
-  if(shown){clearTyping();$('typed').textContent='तुमने कहा: '+shown}
+  if(shown){$('statusText').textContent='तुमने कहा: '+shown}
 };
 window.__motuNativeResult=function(t){
   var text=cleanStars(t||'');
@@ -281,7 +264,7 @@ function startRec(){
       if(e.results[i].isFinal)finalText+=best+' ';else interim+=best+' ';
     }
     var shown=cleanStars(finalText||interim);
-    if(shown){clearTyping();$('typed').textContent='तुमने कहा: '+shown}
+    if(shown){$('statusText').textContent='तुमने कहा: '+shown}
     if(finalText.trim()){
       gotFinal=true;recBusy=false;recFails=0;
       var text=cleanStars(finalText);
@@ -316,30 +299,33 @@ function startRec(){
 /* chat bubbles + voice notes */
 function fmtDur(sec){sec=Math.max(1,Math.round(sec));return Math.floor(sec/60)+':'+('0'+(sec%60)).slice(-2)}
 function scrollLog(){var l=$('chatLog');l.scrollTop=l.scrollHeight}
-function addTextBubble(who,text){
+function bubbleRow(who){
+  var row=document.createElement('div');row.className='row '+(who==='me'?'me':'motu');
+  if(who!=='me'){var av=document.createElement('img');av.className='miniAv';av.src='motu.webp';av.alt='';row.appendChild(av)}
   var b=document.createElement('div');b.className='bubble '+(who==='me'?'me':'motu');
-  var w=document.createElement('div');w.className='who2';w.textContent=who==='me'?'खान':'मोटू';
-  var t=document.createElement('div');t.textContent=text;
-  b.appendChild(w);b.appendChild(t);$('chatLog').appendChild(b);scrollLog();return b;
+  row.appendChild(b);$('chatLog').appendChild(row);return b;
+}
+function addTextBubble(who,text){
+  var b=bubbleRow(who);b.textContent=text;scrollLog();return b;
 }
 function addVoiceBubble(who,durSec,transcript,playFn){
-  var b=document.createElement('div');b.className='bubble '+(who==='me'?'me':'motu');
-  var w=document.createElement('div');w.className='who2';w.textContent=(who==='me'?'खान':'मोटू')+' · वॉइस मैसेज';
+  var b=bubbleRow(who);
   var row=document.createElement('div');row.className='vnRow';
   var btn=document.createElement('button');btn.className='vnPlay';btn.textContent='▶';
-  var bars=document.createElement('span');bars.className='vnBars';bars.textContent='▂▅▃▇▅▂▆▃▅▂';
+  var bars=document.createElement('span');bars.className='vnBars';
+  [8,16,11,22,14,7,19,12,24,15,9,18,11,21,13,8,16,10].forEach(function(h){var i=document.createElement('i');i.style.height=h+'px';bars.appendChild(i)});
   var dur=document.createElement('span');dur.className='vnDur';dur.textContent=fmtDur(durSec);
   btn.onclick=function(){playFn(btn)};
   row.appendChild(btn);row.appendChild(bars);row.appendChild(dur);
-  b.appendChild(w);b.appendChild(row);
+  b.appendChild(row);
   if(transcript){var t=document.createElement('div');t.className='vnText';t.textContent=transcript;b.appendChild(t)}
-  $('chatLog').appendChild(b);scrollLog();return b;
+  scrollLog();return b;
 }
 
 var vnRec=null,vnChunks=[],vnStream=null,vnT0=0,vnTimer=null,vnTranscript='',vnSR=null,vnRecording=false;
-function vnSetBtn(){var b=$('vnBtn');
-  if(vnRecording){b.classList.add('rec');b.textContent='⏹ भेजो · '+fmtDur((Date.now()-vnT0)/1000)}
-  else{b.classList.remove('rec');b.textContent='🎤 वॉइस मैसेज भेजो'}}
+function vnSetBtn(){var b=$('micBtn');
+  if(vnRecording){b.classList.add('rec');b.textContent='⏹';$('statusText').textContent='रिकॉर्ड हो रहा है '+fmtDur((Date.now()-vnT0)/1000)+' · भेजने के लिए फिर दबाओ'}
+  else{b.classList.remove('rec');b.textContent='🎤'}}
 function vnStopTracks(){if(vnStream){vnStream.getTracks().forEach(function(t){t.stop()});vnStream=null}
   if(vnTimer){clearInterval(vnTimer);vnTimer=null}}
 function vnTranscribeStart(){
@@ -434,7 +420,7 @@ function vnStop(){
   }
   if(vnRec&&vnRec.state!=='inactive'){try{vnRec.stop()}catch(e){}}
 }
-$('vnBtn').onclick=function(){if(vnRecording)vnStop();else vnStart()};
+$('micBtn').onclick=function(){if(vnRecording)vnStop();else vnStart()};
 
 /* fetch na ho (purana WebView) to XHR fallback — chat hamesha chale */
 function httpJSON(method,url,body){
@@ -466,7 +452,7 @@ function ask(text,fromVoice,online){
   askBusy=true;askStarted=Date.now();$('retryBtn').style.display='none';
   chatHistory.push({role:'user',content:text});
   if(!fromVoice)addTextBubble('me',text);
-  clearTyping(); /* purani typing turant saaf */
+  clearTyping();makeTypingBubble(); /* typing indicator */
   var t0=Date.now();
   setState('thinking','सोच रहा हूँ…');
   thinkTimer=setInterval(function(){
@@ -478,7 +464,6 @@ function ask(text,fromVoice,online){
     if(watchdog)clearTimeout(watchdog);
     if(thinkTimer){clearInterval(thinkTimer);thinkTimer=null}
     $('retryBtn').style.display='block';
-    addTextBubble('motu',msg);
     typeText(msg,function(){setState('idle','फिर कोशिश करो खान दोस्त')});
   }
   function done(reply,brain){
@@ -487,13 +472,12 @@ function ask(text,fromVoice,online){
     if(watchdog)clearTimeout(watchdog);
     if(brain)$('brain').textContent='दिमाग़: '+brain+(online?' · ऑनलाइन जानकारी':'')+' · पासवर्ड मत भेजो';
     chatHistory.push({role:'assistant',content:reply});
+    clearTyping();
     addVoiceBubble('motu',Math.max(2,reply.length/14),reply,function(btn){
       btn.textContent='⏸';speak(reply,function(){btn.textContent='▶';if(!callOn)setState('idle','बात करने के लिए तैयार')});
     });
     try{localStorage.setItem('motuHistory',JSON.stringify(chatHistory.slice(-40)))}catch(e){}
-    typeText(reply,function(){
-      speak(reply,function(){if(callOn)startRec();else setState('idle','बात करने के लिए तैयार')});
-    });
+    speak(reply,function(){if(callOn)startRec();else setState('idle','बात करने के लिए तैयार')});
   }
   httpJSON('POST','/api/chat',{messages:chatHistory.slice(-24),online:!!online})
   .then(function(x){
@@ -526,11 +510,6 @@ $('retryBtn').onclick=function(){if(lastFailed){var t=lastFailed;lastFailed='';a
 function sendText(){try{var t=$('textIn').value.trim();if(!t)return;$('textIn').value='';var on=/ऑनलाइन|online|latest|ताज़ा|रेट|rate|खबर|news/i.test(t);ask(cleanStars(t),false,on)}catch(e){askBusy=false;window.__motuErr(e.message)}}
 $('sendBtn').onclick=sendText;
 $('buildBtn').onclick=function(){ask('मोटू, मुझे एक नई वेबसाइट/ऐप बनानी है। पहले मुझसे पूछो कैसी बनानी है, फिर डेमो बनाकर दिखाओ, मेरी OK के बाद ही लगाना।',false)};
-$('chatBtn').onclick=function(){
-  setState('idle','लिखो खान दोस्त, मैं जवाब दूँगा');
-  typeText('बोलो खान दोस्त, नीचे लिखकर भेजो। मैं सोचकर टाइप भी करूँगा और वॉइस में जवाब भी दूँगा।',function(){setState('idle','लिखो खान दोस्त')});
-  setTimeout(function(){try{$('textIn').focus()}catch(e){}},350);
-};
 $('onlineBtn').onclick=function(){
   var t=$('textIn').value.trim();
   if(t){$('textIn').value='';ask('ऑनलाइन जानकारी: '+cleanStars(t),false,true);return}
@@ -552,6 +531,9 @@ $('memoryBtn').onclick=function(){
   .catch(function(){ask('मोटू, तुम्हें मेरे बारे में और मेरे काम के बारे में क्या-क्या याद है? छोटा करके बताओ।',false)});
 };
 $('textIn').addEventListener('keydown',function(e){if(e.key==='Enter')sendText()});
+$('textIn').addEventListener('input',function(){var has=this.value.trim().length>0;
+  $('sendBtn').style.display=has?'block':'none';$('micBtn').style.display=has?'none':'block'});
+$('plusBtn').onclick=function(){$('menu').classList.toggle('open')};
 try{greet()}catch(e){window.__motuErr(e.message)}
 </script>
 </body>
