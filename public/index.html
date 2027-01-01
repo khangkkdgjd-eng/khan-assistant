@@ -18,7 +18,7 @@ body[data-state="listening"] #dot{background:#37d67a;box-shadow:0 0 10px #37d67a
 body[data-state="thinking"] #dot{background:#ffb020;box-shadow:0 0 10px #ffb020}
 body[data-state="working"] #dot{background:#4da3ff;box-shadow:0 0 10px #4da3ff}
 body[data-state="speaking"] #dot{background:#ff6fb5;box-shadow:0 0 10px #ff6fb5}
-#motuWrap{height:23vh;height:23dvh;max-height:190px;min-height:118px;aspect-ratio:4/3.4;margin-top:6px;border-radius:18px;overflow:hidden;box-shadow:0 8px 26px rgba(0,0,0,.55);line-height:0;flex:none}
+#motuWrap{height:20vh;height:20dvh;max-height:165px;min-height:104px;aspect-ratio:4/3.4;margin-top:6px;border-radius:18px;overflow:hidden;box-shadow:0 8px 26px rgba(0,0,0,.55);line-height:0;flex:none}
 #motu{width:100%;height:100%;object-fit:cover;object-position:50% 22%;transform-origin:50% 88%;animation:bob 3.2s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-4px) rotate(-1deg)}55%{transform:translateY(0) rotate(.6deg)}80%{transform:translateY(-2px) rotate(1deg)}}
 body[data-state="thinking"] #motu{animation:think 1.6s ease-in-out infinite}
@@ -28,8 +28,8 @@ body[data-state="working"] #motu{animation:work .34s ease-in-out infinite}
 body[data-state="speaking"] #motu{animation:speak .9s ease-in-out infinite}
 @keyframes speak{0%,100%{transform:scale(1)}50%{transform:scale(1.02) translateY(-2px)}}
 body[data-state="listening"] #motuWrap{box-shadow:0 0 0 3px #37d67a,0 8px 26px rgba(0,0,0,.55)}
-#typing{width:min(96vw,430px);background:#fff;color:#111;border-radius:14px;padding:8px 11px;margin-top:7px;height:72px;flex:none;overflow-y:auto;font-size:14px;line-height:1.4;box-shadow:inset 0 0 0 2px #e7ddf5}
-#typing .who{font-size:10px;font-weight:800;color:#7a5fb0;letter-spacing:.3px}
+#typing{width:min(96vw,430px);background:#fff;color:#111;border-radius:14px;padding:10px 12px 12px;margin-top:7px;height:108px;flex:none;overflow-y:auto;font-size:15px;line-height:1.55;scroll-padding-top:22px;box-shadow:inset 0 0 0 2px #e7ddf5}
+#typing .who{position:sticky;top:-10px;background:#fff;padding:2px 0 3px;font-size:10px;font-weight:800;color:#7a5fb0;letter-spacing:.3px}
 #typed{color:#111;white-space:pre-wrap;word-break:break-word}
 #caret{display:inline-block;width:2px;height:1em;background:#111;vertical-align:-2px;animation:blink .8s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
@@ -62,6 +62,7 @@ body[data-state="listening"] #motuWrap{box-shadow:0 0 0 3px #37d67a,0 8px 26px r
 #textIn{flex:1;background:#241a36;border:1px solid #4a3670;border-radius:999px;color:#fff;padding:10px 14px;font-size:14px;outline:none;min-width:0}
 #sendBtn{background:#ffb020;border:0;border-radius:999px;padding:0 16px;font-weight:800;font-size:13px;color:#241a36;cursor:pointer}
 #bottom{width:min(96vw,430px);display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px;flex:none}
+#retryBtn{display:none;background:#e23b3b;color:#fff;border:0;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:800;cursor:pointer}
 #brain{font-size:10px;color:#9d8bc4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #buildBtn{background:none;border:0;color:#ffd27a;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;padding:2px}
 #pinGate{position:fixed;inset:0;background:#17121f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding:20px;z-index:5;text-align:center}
@@ -70,7 +71,7 @@ body[data-state="listening"] #motuWrap{box-shadow:0 0 0 3px #37d67a,0 8px 26px r
 #pinBtn{background:#22b45e;border:0;color:#fff;font-size:16px;font-weight:800;border-radius:999px;padding:11px 34px;cursor:pointer}
 #pinMsg{color:#ffb0b0;font-size:13px;min-height:18px}
 .hidden{display:none!important}
-@media (max-height:700px){#motuWrap{height:17dvh;min-height:96px}#typing{height:58px}.key{height:15px}#callBtn{width:52px;height:52px}}
+@media (max-height:700px){#motuWrap{height:15dvh;min-height:84px}#typing{height:92px}.key{height:15px}#callBtn{width:52px;height:52px}}
 </style>
 </head>
 <body data-state="idle">
@@ -96,14 +97,14 @@ body[data-state="listening"] #motuWrap{box-shadow:0 0 0 3px #37d67a,0 8px 26px r
   <button class="smallBtn" id="voiceBtn">आवाज़: चालू</button>
 </div>
 <div id="chatRow"><input id="textIn" placeholder="यहाँ लिखो खान दोस्त…" autocomplete="off"><button id="sendBtn">भेजो</button></div>
-<div id="bottom"><div id="brain">मुफ़्त दिमाग़ · पासवर्ड यहाँ मत भेजो</div><button id="buildBtn">नई वेबसाइट/ऐप बनाओ</button></div>
+<div id="bottom"><button id="retryBtn">फिर कोशिश करो</button><div id="brain">मुफ़्त दिमाग़ · पासवर्ड यहाँ मत भेजो</div><button id="buildBtn">नई वेबसाइट/ऐप बनाओ</button></div>
 
 <script>
 var $=function(id){return document.getElementById(id)};
 var token='';try{token=localStorage.getItem('motuToken')||''}catch(e){}
 var history=[];try{history=JSON.parse(localStorage.getItem('motuHistory')||'[]')}catch(e){history=[]}
 var lang='ur-PK',voiceOn=true,callOn=false,rec=null,recBusy=false,speaking=false;
-var typeTimer=null,typeWatch=null,typeGen=0,kbdTimer=null,thinkTimer=null,askBusy=false,recFails=0,greeted=false;
+var typeTimer=null,typeWatch=null,typeGen=0,kbdTimer=null,thinkTimer=null,askBusy=false,askStarted=0,lastFailed='',recFails=0,greeted=false;
 
 var rows=['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'];
 var kbd=$('kbd'),keys=[];
@@ -158,8 +159,15 @@ function greet(){
 function showGate(hint){$('pinGate').classList.remove('hidden');if(hint)$('pinHint').textContent=hint}
 function hideGate(){$('pinGate').classList.add('hidden');greet()}
 fetch('/api/pin/status').then(function(r){return r.json()}).then(function(d){
-  if(token&&d.pinSet)hideGate();
-  else showGate(d.pinSet?'अपना PIN डालो':'पहली बार अपना PIN बनाओ (4-8 नंबर) — याद रखना, किसी को मत बताना');
+  if(token&&d.pinSet){
+    return fetch('/api/me',{headers:{'Authorization':'Bearer '+token}}).then(function(r){
+      if(r.ok)hideGate();
+      else{token='';try{localStorage.removeItem('motuToken')}catch(e){}
+        showGate('फिर से PIN डालो');$('pinMsg').textContent='पुराना PIN सत्र खत्म हो गया है, फिर से PIN डालो।'}
+    });
+  }
+  if(token&&!d.pinSet){token='';try{localStorage.removeItem('motuToken')}catch(e){}}
+  showGate(d.pinSet?'अपना PIN डालो':'पहली बार अपना PIN बनाओ (4-8 नंबर) — याद रखना, किसी को मत बताना');
 }).catch(function(){showGate('PIN डालो')});
 $('pinBtn').onclick=function(){
   var pin=$('pinIn').value.trim();$('pinMsg').textContent='';
@@ -456,8 +464,8 @@ $('vnBtn').onclick=function(){if(vnRecording)vnStop();else vnStart()};
 
 /* chat */
 function ask(text,fromVoice){
-  if(askBusy){setState('thinking','एक मिनट खान दोस्त, सोच रहा हूँ…');return}
-  askBusy=true;
+  if(askBusy&&Date.now()-askStarted<35000){setState('thinking','एक मिनट खान दोस्त, सोच रहा हूँ…');return}
+  askBusy=true;askStarted=Date.now();$('retryBtn').style.display='none';
   history.push({role:'user',content:text});
   if(!fromVoice)addTextBubble('me',text);
   clearTyping(); /* purani typing turant saaf */
@@ -466,10 +474,21 @@ function ask(text,fromVoice){
   thinkTimer=setInterval(function(){
     $('statusText').textContent='सोच रहा हूँ… '+Math.round((Date.now()-t0)/1000)+' सेकंड'},1000);
   var ctrl=('AbortController' in window)?new AbortController():null;
-  var killer=ctrl?setTimeout(function(){ctrl.abort()},75000):null;
+  var killer=ctrl?setTimeout(function(){ctrl.abort()},30000):null;
+  var watchdog=setTimeout(function(){if(askBusy&&Date.now()-askStarted>=34000)fail('जवाब में देर हो गई खान दोस्त। फिर कोशिश करो।')},34000);
+  var settled=false;
+  function fail(msg){
+    if(settled)return;settled=true;askBusy=false;lastFailed=text;
+    if(killer)clearTimeout(killer);if(watchdog)clearTimeout(watchdog);
+    if(thinkTimer){clearInterval(thinkTimer);thinkTimer=null}
+    $('retryBtn').style.display='block';
+    addTextBubble('motu',msg);
+    typeText(msg,function(){setState('idle','फिर कोशिश करो खान दोस्त')});
+  }
   function done(reply,brain){
+    if(settled)return;settled=true;
     askBusy=false;
-    if(killer)clearTimeout(killer);
+    if(killer)clearTimeout(killer);if(watchdog)clearTimeout(watchdog);
     if(brain)$('brain').textContent='दिमाग़: '+brain+' · मुफ़्त · पासवर्ड यहाँ मत भेजो';
     history.push({role:'assistant',content:reply});
     addVoiceBubble('motu',Math.max(2,reply.length/14),reply,function(btn){
@@ -484,13 +503,18 @@ function ask(text,fromVoice){
     body:JSON.stringify({messages:history.slice(-24)}),signal:ctrl?ctrl.signal:undefined})
   .then(function(r){return r.json().then(function(d){return{ok:r.ok,st:r.status,d:d}})})
   .then(function(x){
-    if(x.st===401){askBusy=false;if(killer)clearTimeout(killer);
+    if(x.st===401){settled=true;askBusy=false;lastFailed=text;
+      if(killer)clearTimeout(killer);if(watchdog)clearTimeout(watchdog);
+      if(thinkTimer){clearInterval(thinkTimer);thinkTimer=null}
+      if(callOn)callOff('फिर से PIN डालो');
       token='';try{localStorage.removeItem('motuToken')}catch(e){}
-      clearTyping();showGate('फिर से PIN डालो');setState('idle','PIN डालो');return}
-    var reply=(x.d&&x.d.reply)||(x.d&&x.d.error)||'दिमाग अभी जवाब नहीं दे रहा, थोड़ी देर बाद फिर बोलो।';
-    done(reply,x.d&&x.d.brain);
+      clearTyping();showGate('फिर से PIN डालो');
+      $('pinMsg').textContent='पुराना PIN सत्र खत्म हो गया है, फिर से PIN डालो।';
+      setState('idle','फिर से PIN डालो');return}
+    if(!x.ok||!(x.d&&x.d.reply)){fail((x.d&&x.d.error)||'दिमाग अभी जवाब नहीं दे रहा खान दोस्त। फिर कोशिश करो।');return}
+    done(x.d.reply,x.d.brain);
   })
-  .catch(function(){done('नेट या दिमाग अटक गया खान दोस्त, फिर बोलो या लिखो।')});
+  .catch(function(e){fail(e&&e.name==='AbortError'?'जवाब में देर हो गई खान दोस्त। फिर कोशिश करो।':'नेट या दिमाग अटक गया खान दोस्त। फिर कोशिश करो।')});
 }
 
 $('callBtn').onclick=function(){
@@ -511,6 +535,7 @@ $('voiceBtn').onclick=function(){voiceOn=!voiceOn;this.textContent='आवाज
   if(!voiceOn){try{speechSynthesis.cancel()}catch(e){}
     try{if(hasNative()&&window.MotuNative.stopSpeaking)window.MotuNative.stopSpeaking()}catch(e){}
     speaking=false}};
+$('retryBtn').onclick=function(){if(lastFailed){var t=lastFailed;lastFailed='';ask(t,true)}};
 function sendText(){var t=$('textIn').value.trim();if(!t)return;$('textIn').value='';ask(cleanStars(t),false)}
 $('sendBtn').onclick=sendText;
 $('buildBtn').onclick=function(){ask('मोटू, मुझे एक नई वेबसाइट/ऐप बनानी है। पहले मुझसे पूछो कैसी बनानी है, फिर डेमो बनाकर दिखाओ, मेरी OK के बाद ही लगाना।',false)};
