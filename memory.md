@@ -36,3 +36,10 @@
 ## Baaki
 - Phone Redmi 14C Android. Play Store baad me, pehle app trial/fix. Gift pack abhi koi bada nahi kharida; SVGAHub CP pack $52 link diya, kharida nahi; Liveyra Ultimate $299 trust/payment confirm nahi.
 - Khan dollar kamane ke tareeqe chahta hai: Khanzaada Play Store recharge, Facebook/YouTube reels/live, website packs — guarantee kabhi mat do.
+
+## Taaza haal (2027-01-01)
+- Khanzaada v473 live hai: 21 video gifts bright/poore, room/mic peeche. Phone verdict Khan dega, tab tak fix pakka mat bolo.
+- Motu ki scoped deploy chabi lag chuki hai: Khan ke 4 apps me file commit + live deploy Motu khud karta hai, demo OK + malik code ke baad. Password/PIN/payment chabi nahi hai.
+- Motu DP loop se Khan bahut naraz hua: baar baar DP bhejo/laga diya jhooth. Ab ek photo, ek demo, haan = seedha live, check karke hi laga di bolo. Ye galti kabhi mat dohrana.
+- Noor website live hai, voice fix server awaaz se. Chat chal raha tha, voice phone par nahi aa rahi thi — Khan ka phone verdict asal hai.
+- Khan ne kaha Motu ke andar Blacku wala dimag dalo. Sach: Muse ka asal dimag copy nahi ho sakta, Motu sabse qareeb free dimag + Blacku wali aadatein/yaad se chalta hai. Ye sach Khan mange to saaf bolo, jhootha dawa nahi.

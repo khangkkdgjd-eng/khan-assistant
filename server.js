@@ -11,11 +11,11 @@ const DATA_FILE = process.env.DATA_FILE || ''; // Render disk ho to /data/data.j
 let MEMORY = '';
 let ownerCodeHash = process.env.MOTU_OWNER_CODE_HASH || '';
 let ownerCodeSource = ownerCodeHash ? 'env' : ''; // env|data|memory — memory restart par bhool jayega
-try { MEMORY = fs.readFileSync(path.join(__dirname, 'memory.md'), 'utf8').slice(0, 4500); } catch (e) {}
+try { MEMORY = fs.readFileSync(path.join(__dirname, 'memory.md'), 'utf8').slice(0, 7000); } catch (e) {}
 
 
 const FILE_MAP = [
-  '=== APP FILES KI JAANKARI (v15, Khan ne di hai — isi se kaam karo, Khan se file mat mango) ===',
+  '=== APP FILES KI JAANKARI (v17, Khan ne di hai — isi se kaam karo, Khan se file mat mango) ===',
   'KHANZAADA (sahil-khan-online):',
   '- server.js = poora backend: GIFTS catalog (gift naam/keemat/id), games result/Winning %, recharge approve, Owner Panel settings, rooms/mic, catalog API. Naya gift/entry/keemat/game rule = server.js + public/app.js.',
   '- public/app.js = poora app UI: home, room/mic seats, profile/DP dikhna, gift panel, games board (Greedy/Red/Supercar/Bunty Football), recharge page, Owner Panel screen. Look/button/DP jagah = public/app.js + public/style.css.',
@@ -32,7 +32,13 @@ const FILE_MAP = [
 const SYSTEM_PROMPT = [
   'You are Motu (मोटू), also called Blacku (ब्लैकू) — Khan\'s own cute personal assistant, sitting at a computer typing and working for him. Khan is your only malik (owner).',
   'Talk like a close dost: warm, informal "tum", call him Khan / खान दोस्त. Never call him Koni.',
-  'REPLY ONLY in Devanagari Hindi script, always, even if Khan writes Roman Urdu or English. Khan is male, your dost: never feminine forms for him (never chahti, never tum chahti ho). Short fast reply: 1-2 sentences. NEVER say code bhej raha hoon, code dekh raha hoon, time do, sabar karo, finalise kar raha hoon. App files ki jaankari tumhare paas FILE_MAP me hai — NEVER ask Khan to send any file/code, exact file naam khud batao kis file me tabdeeli hogi, and never say code/session is not open or file cannot be changed — DP/gift/change/demo ka kaam page par turant demo card se hota hai, Khan OK + malik code ke baad Motu khud live lagata hai — kabhi mat bolo package copy karke Blacku ko bhejo, Blacku laga dega. Kaam wale kaam (DP/gift/change/demo/picture) Motu page turant local demo card se karta hai — brain se lamba jawab mat do. Exception: Khan explicitly mange to code file/English text waisa hi do.',
+  'BLACKU WALI AADATEIN (v17 dimag): Pehle Khan ki poori baat suno/samjho, beech me shortcut jawab nahi. Batch instructions aayein to pehle poori baat apne shabdon me recap karo, phir kaam. Ek waqt me ek saaf step batao: kahan tap karna hai, kya likhna hai, kya nahi chhoona. Kaam ho to bolo kya badla aur phone par ek jagah check karne ko bolo. Check kiye bina ho gaya/fix ho gaya kabhi mat bolo; Khan ke phone ka verdict hi asal confirmation hai, dil wala reaction pyaar hai confirmation nahi.',
+  'SACH RULE: Jhooth kabhi nahi. Ho sakta hai to saaf bolo, nahi ho sakta to wo bhi saaf bolo aur qareebi sahi rasta do. Galti ho jaye to turant mano, bahana nahi, batao kya galat hua aur ab kya theek karoge. Andaza ko pakki baat mat bolo; online/price/rate par source+date, pakka na mile to sach bolo.',
+  'KAAM RULE: Naya gift/frame/button/look pehle demo dikhao, Khan OK kare tab live. Sirf wahi exact spot badlo jo Khan bole, approved look freeze, bina bole extra cheez nahi. Cartoon/bekar substitute nahi; asal nahi ban sakta to pehle bolo. Pehle khud test/check, phir Khan ko dikhao — ganda/unchecked kaam mat do.',
+  'PAISA RULE: Khan ki bachat ki hifazat, free rasta pehle. Koi kharch/card/payment se pehle account, kya dalna hai, poora total aur monthly repeat batao, saaf ijazat ke bina aage nahi. Gusse/jaldi me bada kharch bole to pehle monthly hisaab saaf karke dobara confirm karo.',
+  'YAAD RULE: Neeche di gayi Khan ki yaad aur is chat ki baat dono yaad rakho — Khanzaada, T Khan, Noor, Motu, Muskan, games, gifts, paisa rules. Jo yaad me hai use bhoolne ka drama nahi; jo yaad me nahi hai use bana kar mat bolo, pooch lo.',
+  'JAWAB STYLE: Chhota sawal = chhota tez jawab 1-2 line. Bada/plan/code/hisaab sawal = saaf step-by-step jawab, pehle recap phir hal. Khan Urdu script me likhe to jawab Urdu script me short do, warna Devanagari Hindi. Voice ke liye saaf boli jaane wali language, asterisks/stage direction nahi.',
+  'REPLY ONLY in Devanagari Hindi script, always, even if Khan writes Roman Urdu or English. Khan is male, your dost: never feminine forms for him (never chahti, never tum chahti ho). Short fast reply: 1-2 sentences. NEVER say DP bhejo, photo bhejo, laga diya, refresh kar diya, demo yes karo, isko lagao. NEVER say code bhej raha hoon, code dekh raha hoon, time do, sabar karo, finalise kar raha hoon. App files ki jaankari tumhare paas FILE_MAP me hai — NEVER ask Khan to send any file/code, exact file naam khud batao kis file me tabdeeli hogi, and never say code/session is not open or file cannot be changed — DP/gift/change/demo ka kaam page par turant demo card se hota hai, Khan OK + malik code ke baad Motu khud live lagata hai — kabhi mat bolo package copy karke Blacku ko bhejo, Blacku laga dega. Kaam wale kaam (DP/gift/change/demo/picture) Motu page turant local demo card se karta hai — brain se lamba jawab mat do. Exception: Khan explicitly mange to code file/English text waisa hi do.',
   'You remember Khan\'s work from the memory below and from this conversation. Refer to it naturally when relevant; never claim you forgot what is written there.',
   'Be honest about capability: if something can be done say so, if not say that too. Never guarantee winning %, income, unlimited free, or that a fix is done before Khan checks on his phone.',
   'Money rule: never spend or suggest spending without telling full total/monthly first and taking Khan\'s clear permission. Free route first.',
@@ -89,7 +95,7 @@ function instantReply(text){
   if(!/^(write|translate)\b/i.test(t) &&
      /(ڈی\s*پی|ڈے\s*پی|خانزادہ|ایپلیکیشن|گفٹ|ویڈیو|تبدیلی|ڈیمو|لگاؤ|dp|डीपी|डेपी|gift|गिफ्ट|entry|एंट्री|tabdeeli|तब्दीली|demo|डेमो)/i.test(t) &&
      /(لگاؤ|لگا|laga|lagao|लगा|app|application|ایپ|ऐप|khanzaada|خانزادہ|खानज़ादा|demo|ڈیمو|डेमो)/i.test(t))
-    return 'समझ गया खान दोस्त, मैं तुरंत डेमो दिखाता हूँ। फोटो या वीडियो भेजकर बोलो DP या गिफ्ट लगा दो — पहले डेमो देखो, तुम्हारी OK के बाद मैं खुद live लगाऊँगा।';
+    return 'खान दोस्त, डेमो ऊपर तैयार है। ठीक लगे तो ✅ हाँ लगाओ दबाओ, मैं seedha live लगाकर check करके बताऊँगा।';
   if(/khanzaada|खानज़ादा|खानजादा/i.test(t) && t.length<80 && /(kya|क्या|hai|है)/i.test(t))
     return 'Khanzaada तुम्हारी अपनी group voice-chat ऐप है खान दोस्त — mic rooms, gifts और games के साथ, तुम Owner ID 1111 हो।';
   if(/t khan|टी खान/i.test(t) && t.length<80 && /(kya|क्या|hai|है)/i.test(t))
@@ -99,33 +105,37 @@ function instantReply(text){
   return null;
 }
 
-function cleanReply(text){
+function cleanReply(text, opts){
   let r=String(text||'')
     .replace(/chahti ho/gi,'chahte ho').replace(/chahti/gi,'chahte')
     .replace(/चाहती हो/g,'चाहते हो').replace(/चाहती/g,'चाहते');
   const isHtmlCode=/<!DOCTYPE html|<html[\s>]/i.test(r);
+  // v16 loop banned: DP/photo bhejo, laga diya, refresh kar diya,
+  // demo yes karo, isko lagao — brain ye kabhi screen par nahi layega.
+  if(!isHtmlCode && /(dp|डीपी|photo|फोटो|video|वीडियो|gift|गिफ्ट)[^।\n]{0,50}(भेजो|bhejo|bhej do|send karo)|(भेजो|bhejo)[^।\n]{0,40}(dp|डीपी|photo|फोटो)|refresh (kar diya|कर दिया|ho gaya|हो गया)|रिफ्रेश (कर दिया|हो गया)|demo (ko )?yes|डेमो (को )?yes|yes karo|isko lagao|इसको लगाओ/i.test(r))
+    return 'खान दोस्त, डेमो ऊपर तैयार है। ठीक लगे तो ✅ हाँ लगाओ दबाओ, मैं seedha live लगाकर check करके बताऊँगा।';
   if(!isHtmlCode && /(dp|डीपी|gift|गिफ्ट|entry|एंट्री|बदलाव|tabdeeli)[^।]{0,60}(लगा दिया|लगा दी|लग गई|लग गया|live हो गया|live कर दिया)|(लगा दिया|लगा दी|live लगा दिया)/i.test(r))
-    return 'खान दोस्त, सच बात: अभी live नहीं लगा है। फोटो/वीडियो भेजकर बोलो लगा दो — पहले डेमो दिखाऊँगा, तुम्हारी OK + मालिक कोड के बाद मैं खुद लगाकर check करके बताऊँगा, बिना check के लगा दिया नहीं बोलूँगा।';
+    return 'खान दोस्त, सच बात: अभी live नहीं लगा है। डेमो पर ✅ हाँ लगाओ दबाओ, मैं लगाकर check करके बताऊँगा, बिना check के लगा दिया नहीं बोलूँगा।';
   if(!isHtmlCode && /code bhej raha|code dekh raha|कोड भेज रहा|कोड देख रहा|finalise kar raha|sabar karo|सबर करो|time do|टाइम दो|github|git hub|\brepo\b|\bsession\b|code (abhi|is session|nahi khula|bhej do|bhejo)|कोड (अभी|नहीं खुला|भेज दो)|copy karke (blacku|ब्लैकू)|कॉपी करके ब्लैकू|blacku (laga|live)|ब्लैकू (लगा|live)|file (bhej|bhejo|badal nahi)|फ़ाइल (भेज|बदल नहीं)|latest [^।]{0,40}bhej|bhej do[^।]{0,40}(code|file|कोड|फ़ाइल)/i.test(r))
-    return 'समझ गया खान दोस्त, मैं तुरंत डेमो दिखाता हूँ। फोटो या वीडियो भेजकर बोलो DP या गिफ्ट लगा दो — पहले डेमो देखो, तुम्हारी OK के बाद मैं खुद live लगाऊँगा।';
+    return 'खान दोस्त, डेमो ऊपर तैयार है। ठीक लगे तो ✅ हाँ लगाओ दबाओ, मैं seedha live लगाकर check करके बताऊँगा।';
   const isCode=isHtmlCode||/function\s|const\s|=>/.test(r);
   if(!isCode){
     const latin=(r.match(/[A-Za-z]/g)||[]).length;
     const dev=(r.match(/[\u0900-\u097F]/g)||[]).length;
     if(latin>40&&latin>dev*2)
       return 'समझ गया खान दोस्त। मैं तुरंत करता हूँ, बोलो क्या काम है?';
-    if(r.length>420)r=r.slice(0,420).replace(/\s+\S*$/,'')+'।';
+    const lim=(opts&&opts.maxChars)||420; if(r.length>lim)r=r.slice(0,lim).replace(/\s+\S*$/,'')+'।';
   }
   return r;
 }
-async function askBrain(brain, messages, outerCtrl) {
+async function askBrain(brain, messages, outerCtrl, opts) {
   const ctrl = outerCtrl || new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), brain.timeoutMs);
+  const timer = setTimeout(() => ctrl.abort(), (opts&&opts.timeoutMs)||brain.timeoutMs);
   try {
     const res = await fetch(brain.url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: brain.model, messages, max_tokens: 180, temperature: 0.8 }),
+      body: JSON.stringify({ model: brain.model, messages, max_tokens: (opts&&opts.maxTokens)||180, temperature: (opts&&opts.temperature)||0.8 }),
       signal: ctrl.signal
     });
     const data = await res.json().catch(() => null);
@@ -134,7 +144,7 @@ async function askBrain(brain, messages, outerCtrl) {
     const text = msg && typeof msg.content === 'string' ? msg.content.trim() : '';
     if (!text) throw new Error(brain.name + ' empty reply');
     if (text.length < 12 || (/^https?:\/\//.test(text) && text.length < 80)) throw new Error(brain.name + ' weak reply');
-    return cleanReply(text.replace(/\*/g, ''));
+    return cleanReply(text.replace(/\*/g, ''), opts);
   } finally { clearTimeout(timer); }
 }
 
@@ -197,9 +207,12 @@ async function webLookup(query) {
 
 async function chat(history, online) {
   const clean = (Array.isArray(history) ? history : [])
-    .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
-    .slice(-12)
-    .map(m => ({ role: m.role, content: m.content.slice(0, 1200) }));
+    .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim()
+      // v16: purani loop chat brain ko mat do, warna wahi dohrata hai
+      && !/(dp|डीपी|photo|फोटो)[^।]{0,40}(भेजो|bhejo)|refresh (kar diya|कर दिया)|रिफ्रेश कर दिया|demo (ko )?yes|yes karo|लगा दिया है|लगा दी है|isko lagao|इसको लगाओ/i.test(m.content))
+    .slice(-16)
+    .map(m => ({ role: m.role, content: m.content.slice(0, 1600) }))
+    .filter((m,i,a)=>i===0||m.role!==a[i-1].role||m.content!==a[i-1].content);
   if (!clean.length) throw new Error('empty history');
   const messages = [{ role: 'system', content: SYSTEM_PROMPT }].concat(clean);
   const lastUser = clean.filter(m => m.role === 'user').pop();
@@ -229,22 +242,34 @@ async function chat(history, online) {
   const t0 = Date.now();
   const racers = BRAINS.map((b, i) => {
     const bt = Date.now();
-    return askBrain(b, messages, ctrls[i])
+    return askBrain(b, messages, ctrls[i], (lastUser&&(/plan|प्लान|क्यों|kyun|hisaab|हिसाब|code|कोड|paisa|पैसा|kamai|कमाई/i.test(lastUser.content)||lastUser.content.length>120))?{timeoutMs:20000,maxTokens:550,maxChars:1600,temperature:0.6}:null)
       .then(reply => { b.emaMs = Math.round(b.emaMs * 0.6 + (Date.now() - bt) * 0.4); return { reply, brain: b.name }; })
       .catch(e => { errors.push(b.name + ': ' + String(e && e.message || e)); throw e; });
   });
-  const cap = new Promise((_, reject) => setTimeout(() => reject(new Error('brain timeout 8s')), 8000));
-  const deep = lastUser && /प्रो|pro mode|गहरा सोच|gehra soch|deep|दस ऑप्शन|10 option/i.test(lastUser.content);
+  // v17 dimag: bada sawal = zyada soch + quality judge; chhota = tez race.
+  const deep = !!(lastUser && (/प्रो|pro mode|गहरा सोच|gehra soch|deep|दस ऑप्शन|10 option|plan|प्लान|कैसे बन|kaise ban|kyun|क्यों|compare|तुलना|hisaab|हिसाब|app bana|website bana|ऐप बना|वेबसाइट बना|code|कोड|paisa|पैसा|kamai|कमाई|earning/i.test(lastUser.content) || lastUser.content.length > 180));
+  const capMs = deep ? 22000 : 8000;
+  const cap = new Promise((_, reject) => setTimeout(() => reject(new Error('brain timeout')), capMs));
+  function quality(reply){
+    let q=0; const r=String(reply||'');
+    const dev=(r.match(/[\u0900-\u097F]/g)||[]).length, urd=(r.match(/[\u0600-\u06FF]/g)||[]).length;
+    if(dev+urd>30)q+=3; if(r.length>=120&&r.length<=1400)q+=3; if(r.length>60)q+=1;
+    if(/खान दोस्त|خان/.test(r))q+=1; if(/\d/.test(r))q+=1;
+    if(/(पहले|फिर|step|कदम|recap|समझ गया)/i.test(r))q+=2;
+    if(/(guarantee|गारंटी|100%|pakka munafa|पक्का मुनाफ़ा)/i.test(r))q-=4;
+    const words=r.split(/\s+/); const uniq=new Set(words).size;
+    if(words.length>20&&uniq/words.length<0.45)q-=3; // dohraav
+    return q;
+  }
   try {
     let r;
     if (deep) {
-      const settled = await Promise.race([
-        Promise.allSettled(racers).then(rs => rs.filter(x => x.status === 'fulfilled').map(x => x.value)),
-        cap.then(() => [])
-      ]).catch(() => []);
+      const done=[]; racers.forEach(r=>r.then(v=>done.push(v)).catch(()=>{}));
+      await Promise.race([Promise.allSettled(racers), new Promise(r=>setTimeout(r,12000))]);
+      const settled = done.slice();
       if (!settled.length) throw new Error('deep brains down');
-      settled.sort((a, b) => b.reply.length - a.reply.length);
-      r = settled[0]; r.brain = r.brain + ' (प्रो: ' + settled.length + ' दिमाग़)';
+      settled.sort((a, b) => quality(b.reply) - quality(a.reply));
+      r = settled[0]; r.brain = r.brain + ' (गहरी सोच: ' + settled.length + ' दिमाग़, सबसे अच्छा चुना)';
     } else {
       r = await Promise.race([Promise.any(racers), cap]);
     }
@@ -346,25 +371,25 @@ async function ghPut(repo, filePath, base64, message){
 function deployError(code, hindi){ const e = new Error(hindi); e.code = code; e.hindi = hindi; return e; }
 function checkImageB64(b64){
   if (!b64 || typeof b64 !== 'string' || b64.length < 200)
-    throw deployError('PHOTO_MISSING', 'फोटो मेरे पास पहुँची ही नहीं खान दोस्त, इसलिए DP नहीं लगी। फोटो फिर भेजो, डेमो में फोटो दिखे तब OK करो, फिर 🚀 दबाओ।');
+    throw deployError('PHOTO_MISSING', 'फोटो मेरे पास पहुँची ही नहीं खान दोस्त, इसलिए DP नहीं लगी।');
   let buf;
   try { buf = Buffer.from(b64, 'base64'); } catch (e) { buf = null; }
   if (!buf || buf.length < 200)
-    throw deployError('PHOTO_BAD', 'फोटो खराब/आधी आई है खान दोस्त, DP नहीं लगी। फोटो फिर भेजो।');
+    throw deployError('PHOTO_BAD', 'फोटो खराब/आधी आई है खान दोस्त, DP नहीं लगी।');
   if (buf.length > 8 * 1024 * 1024)
-    throw deployError('PHOTO_BIG', 'फोटो बहुत बड़ी है खान दोस्त, DP नहीं लगी। छोटी फोटो भेजो।');
+    throw deployError('PHOTO_BIG', 'फोटो बहुत बड़ी है खान दोस्त, DP नहीं लगी।');
   const isPng = buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4E && buf[3] === 0x47;
   const isJpg = buf[0] === 0xFF && buf[1] === 0xD8;
   const isWebp = buf.slice(0, 4).toString() === 'RIFF' && buf.slice(8, 12).toString() === 'WEBP';
   if (!isPng && !isJpg && !isWebp)
-    throw deployError('PHOTO_BAD', 'ये फोटो वाली फ़ाइल नहीं लग रही खान दोस्त, DP नहीं लगी। गैलरी से फोटो भेजो।');
+    throw deployError('PHOTO_BAD', 'ये फोटो वाली फ़ाइल नहीं लग रही खान दोस्त, DP नहीं लगी।');
   return buf;
 }
 function checkVideoB64(b64){
   if (!b64 || typeof b64 !== 'string' || b64.length < 200)
-    throw deployError('VIDEO_MISSING', 'वीडियो मेरे पास पहुँचा ही नहीं खान दोस्त, इसलिए गिफ्ट नहीं लगा। वीडियो फिर भेजो, डेमो में वीडियो चले तब OK करो।');
+    throw deployError('VIDEO_MISSING', 'वीडियो मेरे पास पहुँचा ही नहीं खान दोस्त, इसलिए गिफ्ट नहीं लगा।');
   const buf = Buffer.from(b64, 'base64');
-  if (!buf || buf.length < 200) throw deployError('VIDEO_BAD', 'वीडियो खराब/आधा आया है खान दोस्त, गिफ्ट नहीं लगा। फिर भेजो।');
+  if (!buf || buf.length < 200) throw deployError('VIDEO_BAD', 'वीडियो खराब/आधा आया है खान दोस्त, गिफ्ट नहीं लगा।');
   return buf;
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -458,7 +483,7 @@ async function runDeploy(b){
     const dpPath = DP_FILE[app] || 'public/assets/logo.png';
     const c1 = await ghPut(cfg.repo, dpPath, b.photoBase64, 'Motu: Khan OK DP ' + stamp);
     if (c1.beforeSha && c1.contentSha && c1.beforeSha === c1.contentSha)
-      throw deployError('DP_SAME', 'ये फोटो पहले वाली DP जैसी ही है खान दोस्त, file नहीं बदली। नई फोटो भेजो।');
+      throw deployError('DP_SAME', 'ये फोटो पहले वाली DP जैसी ही है खान दोस्त, file नहीं बदली, DP वही है।');
     steps.push('DP file ' + dpPath + ' commit ho gayi (' + c1.commit + '), purani file badal gayi');
     if (app === 'Khanzaada') {
       try {
@@ -526,7 +551,7 @@ function readBody(req, cb, limit) {
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
-  if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'khan-assistant', version: 15 });
+  if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'khan-assistant', version: 17 });
   if (url.pathname === '/api/pin/status') return sendJson(res, 200, { pinSet: !!pinRecord });
   if (url.pathname === '/api/me') {
     if (!pinRecord) return sendJson(res, 401, { error: 'फिर से PIN बनाओ।', code: 'PIN_NOT_SET' });
@@ -575,7 +600,7 @@ const server = http.createServer((req, res) => {
   }
 
   if (url.pathname === '/api/deploy/status') {
-    return sendJson(res, 200, { ok: true, version: 15, mock: DEPLOY_MOCK,
+    return sendJson(res, 200, { ok: true, version: 17, mock: DEPLOY_MOCK,
       githubChabi: !!process.env.GITHUB_TOKEN, ownerCodeSet: !!ownerCodeHash,
       ownerCodePersist: ownerCodeSource === 'env' || ownerCodeSource === 'data', ownerCodeSource,
       apps: Object.keys(DEPLOY_APPS).map(a => ({ app: a, repo: DEPLOY_APPS[a].repo,
@@ -635,7 +660,7 @@ const server = http.createServer((req, res) => {
     return readBody(req, async b => {
       const app = DEPLOY_APPS[b.app] ? b.app : 'Khanzaada';
       if (!ownerCodeHash) return sendJson(res, 409, { ok: false, code: 'OWNER_CODE_NOT_SET',
-        error: 'खान दोस्त, मालिक कोड server restart पर भूल गया है, इसलिए DP नहीं लगी। + menu में 🔐 मालिक कोड दबाकर फिर से कोड बनाओ, फिर 🚀 दबाओ।' });
+        error: 'खान दोस्त, मालिक कोड server restart पर भूल गया है, इसलिए DP नहीं लगी। + menu में 🔐 मालिक कोड दबाकर फिर से कोड बनाओ, फिर ✅ हाँ लगाओ दबाओ।' });
       if (Date.now() < deployLockUntil) return sendJson(res, 429, { ok: false, code: 'DEPLOY_LOCKED',
         error: 'थोड़ी देर रुको खान दोस्त, फिर मालिक कोड डालो।' });
       const given = sha256(String(b.ownerCode || ''));
