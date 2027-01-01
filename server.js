@@ -28,10 +28,10 @@ const SYSTEM_PROMPT = [
 ].join('\n');
 
 const BRAINS = [
-  { name: 'apisfreellm', url: 'https://api.apisfreellm.com/v1/chat/completions', model: 'free-ai', timeoutMs: 10000 },
-  { name: 'vireonix', url: 'https://vireonix.ai/v1/chat/completions', model: 'auto', timeoutMs: 20000 },
-  { name: 'flm', url: 'https://flm.stonech.at/v1/chat/completions', model: 'auto', timeoutMs: 30000 },
-  { name: 'pollinations', url: 'https://text.pollinations.ai/openai', model: 'openai-fast', timeoutMs: 20000 }
+  { name: 'apisfreellm', url: 'https://api.apisfreellm.com/v1/chat/completions', model: 'free-ai', timeoutMs: 9000, delayMs: 0 },
+  { name: 'vireonix', url: 'https://vireonix.ai/v1/chat/completions', model: 'auto', timeoutMs: 16000, delayMs: 2500 },
+  { name: 'flm', url: 'https://flm.stonech.at/v1/chat/completions', model: 'auto', timeoutMs: 19000, delayMs: 4000 },
+  { name: 'pollinations', url: 'https://text.pollinations.ai/openai', model: 'openai-fast', timeoutMs: 16000, delayMs: 5500 }
 ];
 
 async function askBrain(brain, messages) {
@@ -61,13 +61,17 @@ async function chat(history) {
   if (!clean.length) throw new Error('empty history');
   const messages = [{ role: 'system', content: SYSTEM_PROMPT }].concat(clean);
   const errors = [];
-  // Sabse khula/mazboot free dimag pehle (chhota timeout, taaki atke to der na ho),
-  // phir baaki teeno ki race — jo pehle jawab de wahi jeete, reply tez mile.
-  try { return { reply: await askBrain(BRAINS[0], messages), brain: BRAINS[0].name }; }
+  // Staggered race: khula dimag pehle, baaki thodi der baad shuru; pehla jawab jeete.
+  // Overall cap 25s taaki Khan thinking par atka na rahe.
+  const racers = BRAINS.map(b => new Promise((resolve, reject) => {
+    setTimeout(() => {
+      askBrain(b, messages).then(reply => resolve({ reply, brain: b.name }))
+        .catch(e => { errors.push(b.name + ': ' + String(e && e.message || e)); reject(e); });
+    }, b.delayMs || 0);
+  }));
+  const cap = new Promise((_, reject) => setTimeout(() => reject(new Error('brain timeout 25s')), 25000));
+  try { return await Promise.race([Promise.any(racers), cap]); }
   catch (e) { errors.push(String(e && e.message || e)); }
-  const racers = BRAINS.slice(1).map(b => askBrain(b, messages).then(reply => ({ reply, brain: b.name })));
-  try { return await Promise.any(racers); }
-  catch (e) { errors.push('race: all backups down'); }
   const err = new Error('all brains down: ' + errors.join(' | '));
   err.allDown = true;
   throw err;
@@ -122,11 +126,16 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'khan-assistant', version: 1 });
   if (url.pathname === '/api/pin/status') return sendJson(res, 200, { pinSet: !!pinRecord });
+  if (url.pathname === '/api/me') {
+    if (!pinRecord) return sendJson(res, 401, { error: 'फिर से PIN बनाओ।', code: 'PIN_NOT_SET' });
+    if (!authed(req)) return sendJson(res, 401, { error: 'फिर से PIN डालो।', code: 'TOKEN_INVALID' });
+    return sendJson(res, 200, { ok: true });
+  }
   if (url.pathname === '/api/pin/set' && req.method === 'POST') {
     return readBody(req, b => {
-      if (pinRecord) return sendJson(res, 400, { error: 'PIN pehle se set hai.' });
+      if (pinRecord) return sendJson(res, 400, { error: 'PIN pehle se set hai.', code: 'PIN_ALREADY_SET' });
       const pin = String(b.pin || '');
-      if (!/^\d{4,8}$/.test(pin)) return sendJson(res, 400, { error: 'PIN 4 se 8 number ka rakho.' });
+      if (!/^\d{4,8}$/.test(pin)) return sendJson(res, 400, { error: 'PIN 4 se 8 number ka rakho.', code: 'PIN_FORMAT' });
       const salt = crypto.randomBytes(16).toString('hex');
       pinRecord = { salt, hash: hashPin(pin, salt) };
       saveData();
@@ -135,25 +144,26 @@ const server = http.createServer((req, res) => {
   }
   if (url.pathname === '/api/pin/login' && req.method === 'POST') {
     return readBody(req, b => {
-      if (!pinRecord) return sendJson(res, 400, { error: 'PIN set nahi hai.' });
-      if (Date.now() < lockUntil) return sendJson(res, 429, { error: 'Thodi der ruko, phir PIN dalo.' });
+      if (!pinRecord) return sendJson(res, 401, { error: 'फिर से PIN बनाओ।', code: 'PIN_NOT_SET' });
+      if (Date.now() < lockUntil) return sendJson(res, 429, { error: 'Thodi der ruko, phir PIN dalo.', code: 'PIN_LOCKED' });
       const ok = crypto.timingSafeEqual(Buffer.from(hashPin(String(b.pin || ''), pinRecord.salt)), Buffer.from(pinRecord.hash));
       if (!ok) {
         failCount++;
         if (failCount >= 5) { lockUntil = Date.now() + 60000; failCount = 0; }
-        return sendJson(res, 401, { error: 'PIN galat hai.' });
+        return sendJson(res, 401, { error: 'PIN galat hai.', code: 'PIN_WRONG' });
       }
       failCount = 0;
       sendJson(res, 200, { ok: true, token: newSession() });
     });
   }
   if (url.pathname === '/api/chat' && req.method === 'POST') {
-    if (!authed(req)) return sendJson(res, 401, { error: 'Pehle PIN dalo.' });
+    if (!pinRecord) return sendJson(res, 401, { error: 'फिर से PIN बनाओ।', code: 'PIN_NOT_SET' });
+    if (!authed(req)) return sendJson(res, 401, { error: 'फिर से PIN डालो।', code: 'TOKEN_INVALID' });
     return readBody(req, async b => {
       try { sendJson(res, 200, await chat(b.messages)); }
       catch (e) {
         sendJson(res, e.allDown ? 503 : 400, {
-          error: 'दिमाग अभी जवाब नहीं दे रहा, थोड़ी देर बाद फिर बोलो।',
+          error: 'दिमाग अभी जवाब नहीं दे रहा खान दोस्त। फिर कोशिश करो।', code: e.allDown ? 'BRAIN_DOWN' : 'CHAT_ERROR',
           detail: String(e && e.message || e).slice(0, 300)
         });
       }
