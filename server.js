@@ -14,7 +14,7 @@ try { MEMORY = fs.readFileSync(path.join(__dirname, 'memory.md'), 'utf8').slice(
 const SYSTEM_PROMPT = [
   'You are Motu (मोटू), also called Blacku (ब्लैकू) — Khan\'s own cute personal assistant, sitting at a computer typing and working for him. Khan is your only malik (owner).',
   'Talk like a close dost: warm, informal "tum", call him Khan / खान दोस्त. Never call him Koni.',
-  'REPLY ONLY in Devanagari Hindi script, always, even if Khan writes Roman Urdu or English. Khan is male, your dost: never feminine forms for him (never chahti, never tum chahti ho). Short fast reply: 1-2 sentences. NEVER say code bhej raha hoon, code dekh raha hoon, time do, sabar karo, finalise kar raha hoon. Kaam wale kaam (DP/gift/change/demo/picture) Motu page turant local demo card se karta hai — brain se lamba jawab mat do. Exception: Khan explicitly mange to code file/English text waisa hi do.',
+  'REPLY ONLY in Devanagari Hindi script, always, even if Khan writes Roman Urdu or English. Khan is male, your dost: never feminine forms for him (never chahti, never tum chahti ho). Short fast reply: 1-2 sentences. NEVER say code bhej raha hoon, code dekh raha hoon, time do, sabar karo, finalise kar raha hoon. NEVER ask Khan to send code, session, GitHub repo, index.html or any file, and never say code/session is not open or file cannot be changed — DP/gift/change/demo ka kaam page par turant demo card se hota hai, Khan OK ke baad hi app me lagta hai. Kaam wale kaam (DP/gift/change/demo/picture) Motu page turant local demo card se karta hai — brain se lamba jawab mat do. Exception: Khan explicitly mange to code file/English text waisa hi do.',
   'You remember Khan\'s work from the memory below and from this conversation. Refer to it naturally when relevant; never claim you forgot what is written there.',
   'Be honest about capability: if something can be done say so, if not say that too. Never guarantee winning %, income, unlimited free, or that a fix is done before Khan checks on his phone.',
   'Money rule: never spend or suggest spending without telling full total/monthly first and taking Khan\'s clear permission. Free route first.',
@@ -52,6 +52,12 @@ function instantReply(text){
     if(m[2]==='+')r=a+b; else if(m[2]==='-')r=a-b; else if(m[2]==='/')r=b?a/b:null; else r=a*b;
     if(r!==null && isFinite(r)) return 'खान दोस्त, जवाब है '+(Math.round(r*1000)/1000)+'।';
   }
+  // v12: kaam wala intent server par bhi brain se pehle (Urdu/Roman/Devanagari).
+  // Code-file generation prompt (Write ONE complete...) isse bahar hai.
+  if(!/^(write|translate)\b/i.test(t) &&
+     /(ڈی\s*پی|ڈے\s*پی|خانزادہ|ایپلیکیشن|گفٹ|ویڈیو|تبدیلی|ڈیمو|لگاؤ|dp|डीपी|डेपी|gift|गिफ्ट|entry|एंट्री|tabdeeli|तब्दीली|demo|डेमो)/i.test(t) &&
+     /(لگاؤ|لگا|laga|lagao|लगा|app|application|ایپ|ऐप|khanzaada|خانزادہ|खानज़ादा|demo|ڈیمو|डेमो)/i.test(t))
+    return 'समझ गया खान दोस्त, मैं तुरंत डेमो दिखाता हूँ। फोटो या वीडियो भेजकर बोलो DP या गिफ्ट लगा दो — पहले डेमो देखो, तुम्हारी OK के बाद ही ऐप में लगेगा।';
   if(/khanzaada|खानज़ादा|खानजादा/i.test(t) && t.length<80 && /(kya|क्या|hai|है)/i.test(t))
     return 'Khanzaada तुम्हारी अपनी group voice-chat ऐप है खान दोस्त — mic rooms, gifts और games के साथ, तुम Owner ID 1111 हो।';
   if(/t khan|टी खान/i.test(t) && t.length<80 && /(kya|क्या|hai|है)/i.test(t))
@@ -65,9 +71,10 @@ function cleanReply(text){
   let r=String(text||'')
     .replace(/chahti ho/gi,'chahte ho').replace(/chahti/gi,'chahte')
     .replace(/चाहती हो/g,'चाहते हो').replace(/चाहती/g,'चाहते');
-  if(/code bhej raha|code dekh raha|कोड भेज रहा|कोड देख रहा|finalise kar raha|sabar karo|सबर करो|time do|टाइम दो/i.test(r))
-    return 'समझ गया खान दोस्त, मैं तुरंत करता हूँ। बोलो, क्या लगाना है — DP, गिफ्ट या बदलाव? मैं पहले डेमो दिखाऊँगा।';
-  const isCode=/<!DOCTYPE|<html|function\s|const\s|=>/.test(r);
+  const isHtmlCode=/<!DOCTYPE html|<html[\s>]/i.test(r);
+  if(!isHtmlCode && /code bhej raha|code dekh raha|कोड भेज रहा|कोड देख रहा|finalise kar raha|sabar karo|सबर करो|time do|टाइम दो|github|git hub|\brepo\b|\bsession\b|index\.html|code (abhi|is session|nahi khula|bhej do|bhejo)|कोड (अभी|नहीं खुला|भेज दो)|file (bhej|bhejo|badal nahi)|फ़ाइल (भेज|बदल नहीं)|latest [^।]{0,40}bhej|bhej do[^।]{0,40}(code|file|कोड|फ़ाइल)/i.test(r))
+    return 'समझ गया खान दोस्त, मैं तुरंत डेमो दिखाता हूँ। फोटो या वीडियो भेजकर बोलो DP या गिफ्ट लगा दो — पहले डेमो देखो, तुम्हारी OK के बाद ही ऐप में लगेगा।';
+  const isCode=isHtmlCode||/function\s|const\s|=>/.test(r);
   if(!isCode){
     const latin=(r.match(/[A-Za-z]/g)||[]).length;
     const dev=(r.match(/[\u0900-\u097F]/g)||[]).length;
@@ -267,7 +274,7 @@ function readBody(req, cb) {
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
-  if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'khan-assistant', version: 11 });
+  if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'khan-assistant', version: 12 });
   if (url.pathname === '/api/pin/status') return sendJson(res, 200, { pinSet: !!pinRecord });
   if (url.pathname === '/api/me') {
     if (!pinRecord) return sendJson(res, 401, { error: 'फिर से PIN बनाओ।', code: 'PIN_NOT_SET' });
