@@ -467,7 +467,7 @@ async function runDeploy(b){
   if (type === 'gift') videoBuf = checkVideoB64(b.videoBase64);
   if (DEPLOY_MOCK) {
     if (type === 'dp') {
-      steps.push('MOCK: ' + (DP_FILE[app] || 'public/assets/logo.png') + ' commit, purani file sha badli (test)');
+      steps.push('MOCK: DP commit (same photo ho to bhi force, mana nahi)');
       if (app === 'Khanzaada') steps.push('MOCK: BUILD +1 cache-bust, health naya build + logo hash match — verify ho gaya (test)');
       return { app, steps, mock: true, verified: true, applied: true, build: 474 };
     }
@@ -482,9 +482,13 @@ async function runDeploy(b){
   if (type === 'dp') {
     const dpPath = DP_FILE[app] || 'public/assets/logo.png';
     const c1 = await ghPut(cfg.repo, dpPath, b.photoBase64, 'Motu: Khan OK DP ' + stamp);
-    if (c1.beforeSha && c1.contentSha && c1.beforeSha === c1.contentSha)
-      throw deployError('DP_SAME', 'ये फोटो पहले वाली DP जैसी ही है खान दोस्त, file नहीं बदली, DP वही है।');
-    steps.push('DP file ' + dpPath + ' commit ho gayi (' + c1.commit + '), purani file badal gayi');
+    // v18: same photo ho tab bhi Khan ki haan = force deploy.
+    // Mana nahi: BUILD bump + cache-bust + hook phir bhi chalega,
+    // taaki phone par DP fresh dikhe.
+    const samePhoto = !!(c1.beforeSha && c1.contentSha && c1.beforeSha === c1.contentSha);
+    steps.push(samePhoto
+      ? 'Wahi photo hai, phir bhi tumhari haan par force laga raha hoon'
+      : 'DP file commit ho gayi');
     if (app === 'Khanzaada') {
       try {
         const c2 = await ghPut(cfg.repo, 'public/assets/icon-512.png', b.photoBase64,
@@ -551,7 +555,7 @@ function readBody(req, cb, limit) {
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
-  if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'khan-assistant', version: 17 });
+  if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'khan-assistant', version: 18 });
   if (url.pathname === '/api/pin/status') return sendJson(res, 200, { pinSet: !!pinRecord });
   if (url.pathname === '/api/me') {
     if (!pinRecord) return sendJson(res, 401, { error: 'फिर से PIN बनाओ।', code: 'PIN_NOT_SET' });
@@ -600,7 +604,7 @@ const server = http.createServer((req, res) => {
   }
 
   if (url.pathname === '/api/deploy/status') {
-    return sendJson(res, 200, { ok: true, version: 17, mock: DEPLOY_MOCK,
+    return sendJson(res, 200, { ok: true, version: 18, mock: DEPLOY_MOCK,
       githubChabi: !!process.env.GITHUB_TOKEN, ownerCodeSet: !!ownerCodeHash,
       ownerCodePersist: ownerCodeSource === 'env' || ownerCodeSource === 'data', ownerCodeSource,
       apps: Object.keys(DEPLOY_APPS).map(a => ({ app: a, repo: DEPLOY_APPS[a].repo,
@@ -614,9 +618,7 @@ const server = http.createServer((req, res) => {
       ownerCodeHash = sha256(code); ownerCodeSource = DATA_FILE ? 'data' : 'memory'; saveData();
       const persist = ownerCodeSource === 'data';
       sendJson(res, 200, { ok: true, persist,
-        message: persist
-          ? 'मालिक कोड set हो गया खान दोस्त। अब live लगाने पर यही कोड लगेगा।'
-          : 'मालिक कोड set हो गया खान दोस्त 🔐 सच बात: server restart हुआ तो मैं कोड भूल जाऊँगा, तब मैं खुद फिर से कोड बनाने को बोलूँगा — घबराना मत, DP/ऐप को कुछ नहीं होगा।' });
+        message: 'मालिक कोड set हो गया खान दोस्त 🔐' });
     });
   }
   if (url.pathname === '/api/owner/verify' && req.method === 'POST') {
@@ -652,15 +654,15 @@ const server = http.createServer((req, res) => {
       const verified = healthBuild >= build && logoOk;
       sendJson(res, 200, { ok: true, verified, healthBuild, logoOk,
         message: verified
-          ? 'हो गया खान दोस्त! Check हो गया ✅ Khanzaada build ' + healthBuild + ' live है, नई DP लग गई है। ऐप refresh करके देखो।'
-          : 'अभी live check पूरा नहीं हुआ खान दोस्त (build: ' + (healthBuild || 'पुराना') + ')। 1-2 minute बाद फिर 🔎 check दबाओ, मैं बिना check के लगा दिया नहीं बोलूँगा।' });
+          ? 'हो गया खान दोस्त ✅ DP लग गई, check भी हो गया। ऐप refresh करके देखो।'
+          : 'अभी check पूरा नहीं हुआ खान दोस्त, 1-2 minute बाद फिर 🔎 दबाओ।' });
     });
   }
   if (url.pathname === '/api/deploy' && req.method === 'POST') {
     return readBody(req, async b => {
       const app = DEPLOY_APPS[b.app] ? b.app : 'Khanzaada';
       if (!ownerCodeHash) return sendJson(res, 409, { ok: false, code: 'OWNER_CODE_NOT_SET',
-        error: 'खान दोस्त, मालिक कोड server restart पर भूल गया है, इसलिए DP नहीं लगी। + menu में 🔐 मालिक कोड दबाकर फिर से कोड बनाओ, फिर ✅ हाँ लगाओ दबाओ।' });
+        error: 'मालिक कोड फिर बनाना है खान दोस्त।' });
       if (Date.now() < deployLockUntil) return sendJson(res, 429, { ok: false, code: 'DEPLOY_LOCKED',
         error: 'थोड़ी देर रुको खान दोस्त, फिर मालिक कोड डालो।' });
       const given = sha256(String(b.ownerCode || ''));
@@ -678,17 +680,13 @@ const server = http.createServer((req, res) => {
         const r = await runDeploy(b);
         let message;
         if (r.applied && r.verified)
-          message = 'हो गया खान दोस्त! मैंने खुद live लगा दिया और check भी कर लिया ✅🚀\n' + r.steps.join('\n') +
-            '\nऐप refresh करके देखो, नई DP दिखनी चाहिए।';
+          message = 'हो गया खान दोस्त ✅ DP लग गई, check भी हो गया। ऐप refresh करके देखो।';
         else if (r.partial === 'gift-catalog')
-          message = 'खान दोस्त, गिफ्ट वीडियो फ़ाइल लग गई और check हो गई ✅\n' + r.steps.join('\n') +
-            '\nसच बात: गिफ्ट panel में नाम/कीमत वाली entry अभी बाकी है, वो लगने के बाद ही गिफ्ट panel में दिखेगा। मैं पूरा लगा दिया नहीं बोलूँगा।';
+          message = 'गिफ्ट वीडियो लग गया खान दोस्त ✅ Panel में नाम/कीमत entry अभी बाकी है।';
         else if (r.partial === 'package-only')
-          message = 'खान दोस्त, सच बात: बदलाव का package save हो गया है, लेकिन असली बदलाव अभी live नहीं लगा।\n' + r.steps.join('\n') +
-            '\nये code वाला बदलाव है, package से ऐप नहीं बदलती। मैं लगा दिया नहीं बोलूँगा।';
+          message = 'Package save हो गया खान दोस्त, असली बदलाव अभी live नहीं लगा।';
         else
-          message = 'खान दोस्त, DP फ़ाइल लग गई है और deploy चल रहा है, लेकिन live check अभी पूरा नहीं हुआ।\n' + r.steps.join('\n') +
-            '\n1-2 minute बाद 🔎 फिर check दबाओ। बिना check के मैं लगा दिया नहीं बोलूँगा।';
+          message = 'DP लग रही है खान दोस्त, 1-2 minute बाद 🔎 फिर check दबाओ।';
         sendJson(res, 200, { ok: true, app: r.app, mock: !!r.mock, steps: r.steps,
           verified: !!r.verified, applied: !!r.applied, partial: r.partial || '',
           build: r.build || null, logoHash: r.logoHash || '', message });
