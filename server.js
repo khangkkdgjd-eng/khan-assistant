@@ -53,13 +53,83 @@ async function askBrain(brain, messages) {
   } finally { clearTimeout(timer); }
 }
 
-async function chat(history) {
+
+// ---- Online jankari: free no-key sources (DuckDuckGo instant answers,
+// Wikipedia, open.er-api for currency). Source + date reply me batana hai. ----
+function needsOnline(text) {
+  return /ऑनलाइन|online|latest|ताज़ा|taza|रेट|rate|खबर|news|आज का|aaj ka|मौसम|weather|डॉलर|dollar|कीमत|price/i.test(String(text || ''));
+}
+async function fetchJson(url, ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms || 6000);
+  try {
+    const res = await fetch(url, { headers: { 'User-Agent': 'MotuAssistant/1.0 (Khan personal assistant)' }, signal: ctrl.signal });
+    if (!res.ok) return null;
+    return await res.json().catch(() => null);
+  } catch (e) { return null; } finally { clearTimeout(timer); }
+}
+async function webLookup(query) {
+  const q = String(query || '').replace(/ऑनलाइन जानकारी[:：]?/g, '').trim().slice(0, 200);
+  const out = [];
+  const today = new Date().toISOString().slice(0, 10);
+  // Currency: dollar rate type sawal par seedha rate
+  if (/डॉलर|dollar|usd|रेट|rate|pkr|रुपया|rupay/i.test(q)) {
+    const fx = await fetchJson('https://open.er-api.com/v6/latest/USD', 4000);
+    if (fx && fx.rates && fx.rates.PKR) {
+      out.push('1 USD = ' + Number(fx.rates.PKR).toFixed(2) + ' PKR (source: open.er-api.com, date: ' +
+        String(fx.time_last_update_utc || today).slice(0, 25) + ')');
+    }
+  }
+  if (out.length) return out.slice(0, 5); // rate mil gaya, slow sources skip
+  // DuckDuckGo instant answer
+  const ddg = await fetchJson('https://api.duckduckgo.com/?q=' + encodeURIComponent(q) +
+    '&format=json&no_html=1&skip_disambig=1', 3500);
+  if (ddg) {
+    const abs = (ddg.AbstractText || '').trim();
+    if (abs) out.push(abs.slice(0, 600) + ' (source: DuckDuckGo' +
+      (ddg.AbstractSource ? ' / ' + ddg.AbstractSource : '') + ', checked: ' + today + ')');
+    const topics = Array.isArray(ddg.RelatedTopics) ? ddg.RelatedTopics : [];
+    for (const t of topics.slice(0, 3)) {
+      if (t && t.Text) out.push(String(t.Text).slice(0, 300) + ' (source: DuckDuckGo, checked: ' + today + ')');
+    }
+  }
+  // Wikipedia (Hindi phir English)
+  if (out.length < 2) {
+    for (const lang of ['hi', 'ur', 'en']) {
+      const wiki = await fetchJson('https://' + lang + '.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=2&srsearch=' +
+        encodeURIComponent(q), 3500);
+      const hits = wiki && wiki.query && Array.isArray(wiki.query.search) ? wiki.query.search : [];
+      for (const h of hits.slice(0, 2)) {
+        const snip = String(h.snippet || '').replace(/<[^>]+>/g, '').trim();
+        if (snip) out.push(h.title + ': ' + snip.slice(0, 350) +
+          ' (source: ' + lang + '.wikipedia.org, checked: ' + today + ')');
+      }
+      if (out.length >= 2) break;
+    }
+  }
+  return out.slice(0, 5);
+}
+
+async function chat(history, online) {
   const clean = (Array.isArray(history) ? history : [])
     .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
     .slice(-30)
     .map(m => ({ role: m.role, content: m.content.slice(0, 2000) }));
   if (!clean.length) throw new Error('empty history');
   const messages = [{ role: 'system', content: SYSTEM_PROMPT }].concat(clean);
+  const lastUser = clean.filter(m => m.role === 'user').pop();
+  let sources = [];
+  if (lastUser && (online || needsOnline(lastUser.content))) {
+    sources = await webLookup(lastUser.content);
+    if (sources.length) {
+      messages.push({ role: 'system', content:
+        'ONLINE JANKARI (abhi internet se li gayi hai). Jawab me yehi jankari use karo, source aur date zaroor batao, apni taraf se number mat banao:\n- ' +
+        sources.join('\n- ') });
+    } else {
+      messages.push({ role: 'system', content:
+        'ONLINE JANKARI: internet par is sawal ka pakka jawab nahi mila. Khan ko sach batao ke online pakki jankari nahi mili, andaza/galat number mat do.' });
+    }
+  }
   const errors = [];
   // Staggered race: khula dimag pehle, baaki thodi der baad shuru; pehla jawab jeete.
   // Overall cap 25s taaki Khan thinking par atka na rahe.
@@ -70,7 +140,7 @@ async function chat(history) {
     }, b.delayMs || 0);
   }));
   const cap = new Promise((_, reject) => setTimeout(() => reject(new Error('brain timeout 25s')), 25000));
-  try { return await Promise.race([Promise.any(racers), cap]); }
+  try { const r = await Promise.race([Promise.any(racers), cap]); r.sources = sources; return r; }
   catch (e) { errors.push(String(e && e.message || e)); }
   const err = new Error('all brains down: ' + errors.join(' | '));
   err.allDown = true;
@@ -124,7 +194,7 @@ function readBody(req, cb) {
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
-  if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'khan-assistant', version: 1 });
+  if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'khan-assistant', version: 2 });
   if (url.pathname === '/api/pin/status') return sendJson(res, 200, { pinSet: !!pinRecord });
   if (url.pathname === '/api/me') {
     if (!pinRecord) return sendJson(res, 401, { error: 'फिर से PIN बनाओ।', code: 'PIN_NOT_SET' });
@@ -156,11 +226,13 @@ const server = http.createServer((req, res) => {
       sendJson(res, 200, { ok: true, token: newSession() });
     });
   }
-  if (url.pathname === '/api/chat' && req.method === 'POST') {
-    if (!pinRecord) return sendJson(res, 401, { error: 'फिर से PIN बनाओ।', code: 'PIN_NOT_SET' });
-    if (!authed(req)) return sendJson(res, 401, { error: 'फिर से PIN डालो।', code: 'TOKEN_INVALID' });
+  if (url.pathname === '/api/memory') { // PIN gate hata diya: Motu seedha khulta hai
+    return sendJson(res, 200, { ok: true, summary:
+      'खान दोस्त, मुझे याद है: तुम मेरे मालिक हो, नाम खान है। तुम्हारा Khanzaada ऐप है, T Khan coins वेबसाइट है, नूर तुम्हारी AI girlfriend है, और मैं तुम्हारा अपना मोटू हूँ। नियम याद हैं: पहले डेमो दिखाना, तुम्हारी OK के बाद लगाना, पैसा तुम्हारी इजाज़त और पूरा खर्च बताए बिना नहीं लगाना, और फोन पर तुम्हारे चेक के बिना ठीक नहीं बोलना।' });
+  }
+  if (url.pathname === '/api/chat' && req.method === 'POST') { // no PIN/token: Khan ka apna Motu, seedha kaam
     return readBody(req, async b => {
-      try { sendJson(res, 200, await chat(b.messages)); }
+      try { sendJson(res, 200, await chat(b.messages, !!b.online)); }
       catch (e) {
         sendJson(res, e.allDown ? 503 : 400, {
           error: 'दिमाग अभी जवाब नहीं दे रहा खान दोस्त। फिर कोशिश करो।', code: e.allDown ? 'BRAIN_DOWN' : 'CHAT_ERROR',
