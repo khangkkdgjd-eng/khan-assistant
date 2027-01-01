@@ -14,7 +14,7 @@ try { MEMORY = fs.readFileSync(path.join(__dirname, 'memory.md'), 'utf8').slice(
 const SYSTEM_PROMPT = [
   'You are Motu (मोटू), also called Blacku (ब्लैकू) — Khan\'s own cute personal assistant, sitting at a computer typing and working for him. Khan is your only malik (owner).',
   'Talk like a close dost: warm, informal "tum", call him Khan / खान दोस्त. Never call him Koni.',
-  'Khan talks in Urdu/Hindi, sometimes Devanagari, sometimes Roman Urdu, sometimes English. Always reply in the same language and script as his last message.',
+  'REPLY ONLY in Devanagari Hindi script, always, even if Khan writes Roman Urdu or English. Khan is male, your dost: never feminine forms for him (never chahti, never tum chahti ho). Short fast reply: 1-2 sentences. NEVER say code bhej raha hoon, code dekh raha hoon, time do, sabar karo, finalise kar raha hoon. Kaam wale kaam (DP/gift/change/demo/picture) Motu page turant local demo card se karta hai — brain se lamba jawab mat do. Exception: Khan explicitly mange to code file/English text waisa hi do.',
   'You remember Khan\'s work from the memory below and from this conversation. Refer to it naturally when relevant; never claim you forgot what is written there.',
   'Be honest about capability: if something can be done say so, if not say that too. Never guarantee winning %, income, unlimited free, or that a fix is done before Khan checks on his phone.',
   'Money rule: never spend or suggest spending without telling full total/monthly first and taking Khan\'s clear permission. Free route first.',
@@ -29,11 +29,11 @@ const SYSTEM_PROMPT = [
 ].join('\n');
 
 const BRAINS = [
-  { name: 'apisfreellm', url: 'https://api.apisfreellm.com/v1/chat/completions', model: 'free-ai', timeoutMs: 12000, emaMs: 6000 },
-  { name: 'vireonix', url: 'https://vireonix.ai/v1/chat/completions', model: 'auto', timeoutMs: 12000, emaMs: 7000 },
-  { name: 'flm', url: 'https://flm.stonech.at/v1/chat/completions', model: 'auto', timeoutMs: 12000, emaMs: 8000 },
-  { name: 'pollinations-fast', url: 'https://text.pollinations.ai/openai', model: 'openai-fast', timeoutMs: 12000, emaMs: 6000 },
-  { name: 'pollinations', url: 'https://text.pollinations.ai/openai', model: 'openai', timeoutMs: 14000, emaMs: 8000 }
+  { name: 'apisfreellm', url: 'https://api.apisfreellm.com/v1/chat/completions', model: 'free-ai', timeoutMs: 8000, emaMs: 6000 },
+  { name: 'vireonix', url: 'https://vireonix.ai/v1/chat/completions', model: 'auto', timeoutMs: 8000, emaMs: 7000 },
+  { name: 'flm', url: 'https://flm.stonech.at/v1/chat/completions', model: 'auto', timeoutMs: 8000, emaMs: 8000 },
+  { name: 'pollinations-fast', url: 'https://text.pollinations.ai/openai', model: 'openai-fast', timeoutMs: 8000, emaMs: 6000 },
+  { name: 'pollinations', url: 'https://text.pollinations.ai/openai', model: 'openai', timeoutMs: 8000, emaMs: 8000 }
 ];
 const replyCache = new Map(); // key -> {reply,brain,at}
 function cacheKey(text, online){ return (online?'on:':'')+String(text||'').toLowerCase().replace(/\s+/g,' ').trim().slice(0,300); }
@@ -53,14 +53,30 @@ function instantReply(text){
     if(r!==null && isFinite(r)) return 'खान दोस्त, जवाब है '+(Math.round(r*1000)/1000)+'।';
   }
   if(/khanzaada|खानज़ादा|खानजादा/i.test(t) && t.length<80 && /(kya|क्या|hai|है)/i.test(t))
-    return 'Khanzaada tumhari apni group voice-chat app hai khan dost — mic rooms, gifts aur games ke saath, black-gold K crown wala logo, tum Owner ID 1111.';
+    return 'Khanzaada तुम्हारी अपनी group voice-chat ऐप है खान दोस्त — mic rooms, gifts और games के साथ, तुम Owner ID 1111 हो।';
   if(/t khan|टी खान/i.test(t) && t.length<80 && /(kya|क्या|hai|है)/i.test(t))
-    return 'T Khan tumhari coins website hai khan dost, doston ki chill-masti ke liye, Easypaisa/JazzCash screenshot tum approve karte ho tab coins milte hain.';
+    return 'T Khan तुम्हारी coins वेबसाइट है खान दोस्त, दोस्तों की chill-masti के लिए। screenshot तुम approve करते हो, तब coins मिलते हैं।';
   if(/noor|नूर/i.test(t) && t.length<80 && /(kya|क्या|kaun|कौन|hai|है)/i.test(t))
-    return 'Noor tumhari AI girlfriend hai khan dost, uski apni website aur alag chat hai.';
+    return 'नूर तुम्हारी AI girlfriend है खान दोस्त, उसकी अपनी वेबसाइट और अलग चैट है।';
   return null;
 }
 
+function cleanReply(text){
+  let r=String(text||'')
+    .replace(/chahti ho/gi,'chahte ho').replace(/chahti/gi,'chahte')
+    .replace(/चाहती हो/g,'चाहते हो').replace(/चाहती/g,'चाहते');
+  if(/code bhej raha|code dekh raha|कोड भेज रहा|कोड देख रहा|finalise kar raha|sabar karo|सबर करो|time do|टाइम दो/i.test(r))
+    return 'समझ गया खान दोस्त, मैं तुरंत करता हूँ। बोलो, क्या लगाना है — DP, गिफ्ट या बदलाव? मैं पहले डेमो दिखाऊँगा।';
+  const isCode=/<!DOCTYPE|<html|function\s|const\s|=>/.test(r);
+  if(!isCode){
+    const latin=(r.match(/[A-Za-z]/g)||[]).length;
+    const dev=(r.match(/[\u0900-\u097F]/g)||[]).length;
+    if(latin>40&&latin>dev*2)
+      return 'समझ गया खान दोस्त। मैं तुरंत करता हूँ, बोलो क्या काम है?';
+    if(r.length>420)r=r.slice(0,420).replace(/\s+\S*$/,'')+'।';
+  }
+  return r;
+}
 async function askBrain(brain, messages, outerCtrl) {
   const ctrl = outerCtrl || new AbortController();
   const timer = setTimeout(() => ctrl.abort(), brain.timeoutMs);
@@ -68,7 +84,7 @@ async function askBrain(brain, messages, outerCtrl) {
     const res = await fetch(brain.url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: brain.model, messages, max_tokens: 350, temperature: 0.8 }),
+      body: JSON.stringify({ model: brain.model, messages, max_tokens: 180, temperature: 0.8 }),
       signal: ctrl.signal
     });
     const data = await res.json().catch(() => null);
@@ -77,7 +93,7 @@ async function askBrain(brain, messages, outerCtrl) {
     const text = msg && typeof msg.content === 'string' ? msg.content.trim() : '';
     if (!text) throw new Error(brain.name + ' empty reply');
     if (text.length < 12 || (/^https?:\/\//.test(text) && text.length < 80)) throw new Error(brain.name + ' weak reply');
-    return text.replace(/\*/g, '');
+    return cleanReply(text.replace(/\*/g, ''));
   } finally { clearTimeout(timer); }
 }
 
@@ -176,7 +192,7 @@ async function chat(history, online) {
       .then(reply => { b.emaMs = Math.round(b.emaMs * 0.6 + (Date.now() - bt) * 0.4); return { reply, brain: b.name }; })
       .catch(e => { errors.push(b.name + ': ' + String(e && e.message || e)); throw e; });
   });
-  const cap = new Promise((_, reject) => setTimeout(() => reject(new Error('brain timeout 15s')), 15000));
+  const cap = new Promise((_, reject) => setTimeout(() => reject(new Error('brain timeout 8s')), 8000));
   const deep = lastUser && /प्रो|pro mode|गहरा सोच|gehra soch|deep|दस ऑप्शन|10 option/i.test(lastUser.content);
   try {
     let r;
@@ -240,7 +256,7 @@ function authed(req) {
 const MIME = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.js': 'text/javascript', '.css': 'text/css' };
 
 function sendJson(res, code, obj) {
-  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(obj));
 }
 function readBody(req, cb) {
@@ -251,7 +267,7 @@ function readBody(req, cb) {
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
-  if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'khan-assistant', version: 10 });
+  if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'khan-assistant', version: 11 });
   if (url.pathname === '/api/pin/status') return sendJson(res, 200, { pinSet: !!pinRecord });
   if (url.pathname === '/api/me') {
     if (!pinRecord) return sendJson(res, 401, { error: 'फिर से PIN बनाओ।', code: 'PIN_NOT_SET' });
@@ -306,7 +322,8 @@ const server = http.createServer((req, res) => {
   }
   res.writeHead(200, {
     'Content-Type': MIME[path.extname(full)] || 'application/octet-stream',
-    'Cache-Control': file === 'index.html' ? 'no-cache' : 'public, max-age=86400'
+    'Cache-Control': file === 'index.html' ? 'no-store, no-cache, must-revalidate' : 'public, max-age=86400',
+    ...(file === 'index.html' ? { 'Pragma': 'no-cache', 'Expires': '0' } : {})
   });
   fs.createReadStream(full).pipe(res);
 });
