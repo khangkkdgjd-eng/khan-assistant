@@ -96,7 +96,7 @@ body[data-state="speaking"] #dot{background:#ff6fb5}
 </style>
 </head>
 <body data-state="idle">
-<div id="top"><span id="v4">v12 ⚡</span><div id="avatarWrap" title="मोटू को जगाओ"><img id="avatar" src="motu.webp" alt="मोटू"><span class="eyelid" id="lidL"></span><span class="eyelid" id="lidR"></span><span id="mouth"></span><span id="zzz">Zzz</span></div><h1 id="motuName">मोटू</h1>
+<div id="top"><span id="v4">v13 📁</span><div id="avatarWrap" title="मोटू को जगाओ"><img id="avatar" src="motu.webp" alt="मोटू"><span class="eyelid" id="lidL"></span><span class="eyelid" id="lidR"></span><span id="mouth"></span><span id="zzz">Zzz</span></div><h1 id="motuName">मोटू</h1>
 <div id="status"><span id="dot"></span><span id="statusText">ऑनलाइन · बात करने के लिए तैयार</span></div></div>
 <div id="chatLog" aria-live="polite"></div>
 <div id="errBox" role="alert"></div>
@@ -124,7 +124,7 @@ body[data-state="speaking"] #dot{background:#ff6fb5}
 <div id="chatRow"><button id="plusBtn" aria-label="फंक्शन">+</button>
 <div id="inputWrap"><input id="textIn" placeholder="Message" autocomplete="off">
 <button id="micBtn" aria-label="वॉइस मैसेज">🎤</button><button id="sendBtn" aria-label="भेजो">↑</button></div></div>
-<div id="bottom"><button id="retryBtn">फिर कोशिश करो</button><div id="brain">v12 ⚡ तेज़ डेमो वाला मोटू · पासवर्ड यहाँ मत भेजो</div></div>
+<div id="bottom"><button id="retryBtn">फिर कोशिश करो</button><div id="brain">v13 📁 फ़ाइल वाला मोटू · पासवर्ड यहाँ मत भेजो</div></div>
 
 <script>
 window.__motuErr=function(m){try{var b=document.getElementById('errBox');if(b){b.style.display='block';b.textContent='मसला आया खान दोस्त: '+m+' — फिर कोशिश करो, न चले तो इस स्क्रीन का फोटो ब्लैकू को भेजो।';}}catch(e){}};
@@ -272,13 +272,36 @@ function detectApp(t){
   else if(/nayi app|नई ऐप|naya app|नया ऐप|new app/i.test(t))motuSettings.app='नई ऐप';
   saveSettings();return motuSettings.app||'Khanzaada';
 }
+
+/* ===== v13: app files ki jaankari Motu ke andar (Khan order 2027-01-01:
+   file Motu ko do taaki wo uske andar kaam kare). Secrets nahi. ===== */
+function fileFor(app,type,text){
+  var t=normIntent(String(text||''));app=String(app||'Khanzaada');
+  if(/t khan/i.test(app))return 'T Khan: server.js (pack/payment approve), public/index.html (buyer page), public/owner.html (Owner Panel), public/wallet.html, public/success.html';
+  if(/noor|नूर/i.test(app))return 'Noor: server.js (दिमाग़), public/index.html (call/chat page), public/noor.webp (नूर फोटो)';
+  if(/मोटू|motu/i.test(app))return 'Motu: public/index.html (chat/demo page), public/motu.webp (DP), server.js (दिमाग़), memory.md (याद)';
+  if(type==='gift')return 'Khanzaada: server.js GIFTS catalog (नाम/कीमत) + public/assets/gifts/ या public/assets/svga/ (वीडियो फ़ाइल) + public/app.js (gift panel look)';
+  if(type==='dp')return 'Khanzaada: public/assets/logo.png (DP/logo) + public/assets/icon-512.png (app icon) + public/index.html (splash) + public/app.js/public/style.css (profile DP look)';
+  if(/game|गेम|greedy|supercar|football|red/i.test(t))return 'Khanzaada: server.js (गेम result/Winning %) + public/app.js + public/style.css (board look) + public/assets/ (board फोटो)';
+  if(/recharge|रिचार्ज|coin|कॉइन|pack/i.test(t))return 'Khanzaada: server.js (pack/approve) + public/app.js (recharge page)';
+  if(/owner|ओनर|panel|पैनल/i.test(t))return 'Khanzaada: public/app.js (Owner Panel screen) + server.js (settings)';
+  if(/frame|फ़्रेम|entry|एंट्री/i.test(t))return 'Khanzaada: public/assets/frames/ या public/assets/entry/ + server.js catalog + public/app.js';
+  return 'Khanzaada: public/app.js (UI look) + public/style.css (रंग/centre) + server.js (backend/catalog), shell public/index.html';
+}
+function fileSay(){
+  motuSay('खान दोस्त, ऐप फ़ाइलों की जानकारी मेरे पास है 📁\n'
+    +'Khanzaada: server.js = गिफ्ट catalog/गेम/recharge/Owner settings, public/app.js = poora UI/DP/gift panel/games board, public/style.css = look, public/index.html = splash/logo, public/assets/logo.png = DP/logo, public/assets/gifts/ = गिफ्ट वीडियो\n'
+    +'T Khan: server.js, public/index.html, public/owner.html, public/wallet.html\n'
+    +'Noor: server.js, public/index.html, public/noor.webp\n'
+    +'बोलो किस फ़ाइल में تبدیلی करनी है — पहले डेमो दिखाऊँगा, तुम्हारी OK के बाद लगेगा। पासवर्ड/PIN मुझे नहीं दिया गया।');
+}
 function showDemo(d){
   pokeActivity();$('menu').classList.remove('open');
   pendingDemo=d;pendingDemoEdit=false;
   var b=bubbleRow('motu');
   var card=document.createElement('div');card.className='demoCard';
   var head=document.createElement('div');
-  head.textContent='🎬 डेमो — '+d.app+'\n'+d.title+(d.lines?'\n'+d.lines:'')
+  head.textContent='🎬 डेमो — '+d.app+'\n'+d.title+(d.lines?'\n'+d.lines:'')+'\n📁 फ़ाइल: '+(d.file||fileFor(d.app,d.type,d.title+' '+(d.lines||'')))
     +'\n\nपहले डेमो देखो खान दोस्त। ठीक लगे तो ✅ OK लगाओ दबाओ, तभी ऐप में लगेगा। बिना तुम्हारी OK live नहीं होगा।';
   card.appendChild(head);
   if(d.videoUrl){var v=document.createElement('video');v.src=d.videoUrl;v.controls=true;v.playsInline=true;v.loop=true;card.appendChild(v)}
@@ -305,7 +328,7 @@ function demoOK(){
   var d=pendingDemo;if(!d){motuSay('खान दोस्त, अभी कोई डेमो OK के लिए तैयार नहीं है।');return}
   pendingDemo=null;pendingDemoEdit=false;
   if(d.onOK){d.onOK();return}
-  var pkg='✅ Khan OK — '+d.app+' में लगाओ\n'+d.pkg;
+  var pkg='✅ Khan OK — '+d.app+' में लगाओ\n📁 फ़ाइल: '+(d.file||fileFor(d.app,d.type,d.title+' '+(d.lines||'')))+'\n'+d.pkg;
   var q=changeQueue();
   q.push({text:pkg,at:new Date().toISOString(),status:'Khan OK — live lagao',type:d.type||'change',app:d.app});
   saveQueue(q);
@@ -362,6 +385,7 @@ function authoritySay(){
     +'✅ पिक्चर बना सकता हूँ, फोटो से वीडियो बना सकता हूँ\n'
     +'✅ वेबसाइट/ऐप का कोड लिखकर फ़ाइल बनाकर दे सकता हूँ\n'
     +'✅ हर ऐप (Khanzaada/T Khan/Noor/नई ऐप) के लिए पहले डेमो दिखाता हूँ, तुम्हारी OK के बाद ही लगेगा\n'
+    +'✅ ऐप फ़ाइलों की जानकारी मेरे पास है (server.js/app.js/assets), डेमो में exact फ़ाइल नाम लिखता हूँ\n'
     +'✅ गिफ्ट/एंट्री/DP/बदलाव/वेबसाइट — सबका डेमो पहले, ✅ OK लगाओ / ❌ नहीं / ✏️ बदलो\n'
     +'❌ पासवर्ड, PIN, पेमेंट की चाबी मुझे नहीं मिलेगी — ये तुम्हारी सुरक्षा है\n'
     +'❌ ऐप में live लगाना ब्लैकू करेगा, तुम्हारी OK वाले डेमो के बाद — deploy/पासवर्ड चाबी मेरे पास नहीं');
@@ -379,7 +403,7 @@ function makeGiftRequest(text){
   var pkg='🎁 '+type+' पैकेज — '+app+'\n'
     +'नाम: '+gname+'\n'
     +'कीमत: '+Number(price).toLocaleString('en-IN')+' coins (खान बदल सकता है)\n'
-    +'फ़ाइल: '+fileInfo+'\n'
+    +'वीडियो फ़ाइल: '+fileInfo+'\n📁 ऐप फ़ाइल: '+fileFor(app,'gift',t)+'\n'
     +'नियम: transparent, पीछे पूरा room/mic दिखे, bright/solid/पूरा subject, कोई blue screen/banner/name plate नहीं, अपनी असली आवाज़\n'
     +'Steps: 1) डेमो बनाकर खान को दिखाओ 2) खान OK बोले 3) फिर live लगाओ, दोहरा गिफ्ट मत लगाना';
   showDemo({type:'gift',app:app,title:'🎁 '+type+' डेमो',
@@ -468,6 +492,8 @@ function handleSettingIntent(text){
     var an=detectApp(t);motuSay('ठीक है खान दोस्त, अब सारे डेमो और बदलाव '+an+' ऐप के नाम से बनेंगे। पहले डेमो दिखाऊँगा, तुम्हारी OK के बाद ही लगेगा।');return true}
   /* v9 authority list */
   if(/(authority|अथॉरिटी|अधिकार|तुम क्या कर सकते|kya kar sakte|तुम्हारी ताकत|power)/i.test(t)){authoritySay();return true}
+  /* v13 file sawal turant jawab */
+  if(/(file|फ़ाइल|फाइल)/i.test(t)&&/(kis|किस|konsi|कौन|kahan|कहाँ|batao|बताओ|naam|नाम|jaankari|जानकारी|list)/i.test(t)){fileSay();return true}
   /* v9 gift/entry lagao — Khanzaada generic se PEHLE */
   if(/(gift|गिफ्ट|entry|एंट्री)/i.test(t)
      &&/(लगा|lagao|laga|add|जोड़|डाल|daal|में|me\b|कर दो|kar do|demo|app|application|khanzaada)/i.test(t)){
