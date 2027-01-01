@@ -96,7 +96,7 @@ body[data-state="speaking"] #dot{background:#ff6fb5}
 </style>
 </head>
 <body data-state="idle">
-<div id="top"><span id="v4">v11 ⚡</span><div id="avatarWrap" title="मोटू को जगाओ"><img id="avatar" src="motu.webp" alt="मोटू"><span class="eyelid" id="lidL"></span><span class="eyelid" id="lidR"></span><span id="mouth"></span><span id="zzz">Zzz</span></div><h1 id="motuName">मोटू</h1>
+<div id="top"><span id="v4">v12 ⚡</span><div id="avatarWrap" title="मोटू को जगाओ"><img id="avatar" src="motu.webp" alt="मोटू"><span class="eyelid" id="lidL"></span><span class="eyelid" id="lidR"></span><span id="mouth"></span><span id="zzz">Zzz</span></div><h1 id="motuName">मोटू</h1>
 <div id="status"><span id="dot"></span><span id="statusText">ऑनलाइन · बात करने के लिए तैयार</span></div></div>
 <div id="chatLog" aria-live="polite"></div>
 <div id="errBox" role="alert"></div>
@@ -124,7 +124,7 @@ body[data-state="speaking"] #dot{background:#ff6fb5}
 <div id="chatRow"><button id="plusBtn" aria-label="फंक्शन">+</button>
 <div id="inputWrap"><input id="textIn" placeholder="Message" autocomplete="off">
 <button id="micBtn" aria-label="वॉइस मैसेज">🎤</button><button id="sendBtn" aria-label="भेजो">↑</button></div></div>
-<div id="bottom"><button id="retryBtn">फिर कोशिश करो</button><div id="brain">v11 ⚡ तेज़ डेमो वाला मोटू · पासवर्ड यहाँ मत भेजो</div></div>
+<div id="bottom"><button id="retryBtn">फिर कोशिश करो</button><div id="brain">v12 ⚡ तेज़ डेमो वाला मोटू · पासवर्ड यहाँ मत भेजो</div></div>
 
 <script>
 window.__motuErr=function(m){try{var b=document.getElementById('errBox');if(b){b.style.display='block';b.textContent='मसला आया खान दोस्त: '+m+' — फिर कोशिश करो, न चले तो इस स्क्रीन का फोटो ब्लैकू को भेजो।';}}catch(e){}};
@@ -227,8 +227,42 @@ function copyForBlacku(text,btn){
 /* ===== v10: DEMO authority — pehle demo, Khan OK, phir app me =====
    Khan order 2027-01-01: sirf Khanzaada nahi, koi bhi app — sari kaam
    wali authority Motu paas, password chabi nahi. Bina OK live nahi. */
+
+/* ===== v12: Urdu script intent bhi brain se PEHLE =====
+   Screenshot 2027-01-01 06:34: voice transcript Urdu me aaya
+   "اس ڈے پی کو خانزادہ ایپلیکیشن پہ لگاؤ" — gate regex sirf Roman/
+   Devanagari tha, isliye brain ke paas gaya aur lamba code/session/
+   GitHub wala jawab aaya, demo card nahi. Ab Urdu shabdon ko canonical
+   tokens me badalkar har intent (voice+text) yahin intercept hota hai. */
+function normIntent(text){
+  var t=String(text||'')
+    .replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/ة/g,'ہ').replace(/ؤ/g,'و')
+    .replace(/[ً-ٰٟ]/g,'');
+  var map=[
+    [/ڈی\s*پی|ڈے\s*پی|ڈپی|دی\s*پی|ڈیپی/g,' DP '],
+    [/خانزادہ|خانزادا/g,' Khanzaada '],
+    [/ایپلیکیشن|ایپلی کیشن/g,' application '],
+    [/ایپ/g,' app '],
+    [/گفٹ/g,' gift '],[/انٹری/g,' entry '],[/کپل/g,' couple '],
+    [/ویڈیو/g,' video '],[/فوٹو|تصویر/g,' photo '],[/پکچر/g,' picture '],
+    [/تبدیلی/g,' tabdeeli '],[/ڈیمو/g,' demo '],
+    [/لگاؤ|لگاو|لگائیں|لگا\s*دو|لگادو|لگا/g,' laga do '],
+    [/بناؤ|بنا\s*دو|بنادو|بنا/g,' bana do '],
+    [/بدلو|بدل\s*دو|بدل/g,' badal do '],
+    [/کر\s*دو|کرو|کردو/g,' kar do '],
+    [/نام/g,' naam '],[/قیمت/g,' keemat '],[/رنگ/g,' rang '],
+    [/پرانی|پرانا|اصلی/g,' purani '],[/واپس/g,' wapas '],
+    [/اتھارٹی/g,' authority '],[/کوڈ/g,' code '],[/فائل/g,' file '],
+    [/ویب\s*سائٹ|ویبسائٹ/g,' website '],
+    [/اوکے|ٹھیک\s*ہے/g,' ok '],[/نہیں/g,' nahi '],
+    [/ڈی\s*پی|डेपी|डी\s*पी|डिपी/g,' DP '],
+    [/ऐप्लिकेशन|एप\b/g,' application ']
+  ];
+  for(var i=0;i<map.length;i++)t=t.replace(map[i][0],map[i][1]);
+  return t.replace(/\s+/g,' ').trim();
+}
 function detectApp(t){
-  t=String(t||'');
+  t=normIntent(t);
   var m=t.match(/(?:app|ऐप|application|एप्लीकेशन)\s*(?:ka naam|का नाम|naam|नाम)\s*[:\-]?\s*([^\n,।]+)/i)
       ||t.match(/([A-Za-z][A-Za-z0-9 ]{1,25}?)\s*(?:app|ऐप)\s*(?:me|में|par|पर)/i);
   if(m&&m[1]){var n=m[1].trim().slice(0,40);if(n){motuSettings.app=n;saveSettings();return n}}
@@ -288,6 +322,7 @@ function demoOK(){
 function demoEditApply(text){
   var d=pendingDemo;pendingDemoEdit=false;
   if(!d){motuSay('खान दोस्त, बदलने के लिए पहले कोई डेमो बनाओ।');return}
+  text=normIntent(text);
   var priceM=String(text).match(/(\d[\d,]{2,})/);
   var nameM=String(text).match(/(?:naam|नाम)\s*[:\-]?\s*([^\n,।]+)/i);
   if(nameM)d.title=d.title.replace(/नाम:.*/, 'नाम: '+nameM[1].trim());
@@ -333,7 +368,7 @@ function authoritySay(){
 }
 function makeGiftRequest(text){
   pokeActivity();$('menu').classList.remove('open');pendingGift=false;
-  var t=String(text||'');
+  var t=normIntent(text);
   var type=/entry|एंट्री/i.test(t)?'Entry':(/cp|कपल|couple/i.test(t)?'CP Gift':'Gift');
   var priceM=t.match(/(\d[\d,]{2,})/);
   var price=priceM?priceM[1].replace(/,/g,''):'25000';
@@ -425,17 +460,17 @@ function makeCodeFile(spec){
 }
 
 function handleSettingIntent(text){
-  var t=String(text||'');
+  var t=normIntent(text);
   /* v10 demo OK / app naam */
   if(pendingDemo&&t.trim().length<30&&/(^|\s)(ok|ओके|ठीक है|लगा दो|lagao|laga do)(\s|$)/i.test(t)
-     &&!/(नहीं|nahi|gift|गिफ्ट|dp|डीपी|photo|फोटो|video|वीडियो|naam|नाम|keemat|कीमत|entry|एंट्री)/i.test(t)){demoOK();return true}
+     &&!/(नहीं|nahi|gift|गिफ्ट|dp|डीपी|photo|फोटो|video|वीडियो|naam|नाम|keemat|कीमत|entry|एंट्री|application|khanzaada|demo|tabdeeli)/i.test(t)){demoOK();return true}
   if(/(app|ऐप).{0,15}(naam|नाम)|(naam|नाम).{0,15}(app|ऐप)/i.test(t)){
     var an=detectApp(t);motuSay('ठीक है खान दोस्त, अब सारे डेमो और बदलाव '+an+' ऐप के नाम से बनेंगे। पहले डेमो दिखाऊँगा, तुम्हारी OK के बाद ही लगेगा।');return true}
   /* v9 authority list */
   if(/(authority|अथॉरिटी|अधिकार|तुम क्या कर सकते|kya kar sakte|तुम्हारी ताकत|power)/i.test(t)){authoritySay();return true}
   /* v9 gift/entry lagao — Khanzaada generic se PEHLE */
   if(/(gift|गिफ्ट|entry|एंट्री)/i.test(t)
-     &&/(लगा|lagao|laga|add|जोड़|डाल|daal|में|me\b|कर दो|kar do)/i.test(t)){
+     &&/(लगा|lagao|laga|add|जोड़|डाल|daal|में|me\b|कर दो|kar do|demo|app|application|khanzaada)/i.test(t)){
     if(!lastVideoFile&&!/naam|नाम/i.test(t)){
       pendingGift=true;
       motuSay('ठीक है खान दोस्त, गिफ्ट वाली वीडियो भेजो। + दबाकर 🎁 गिफ्ट/एंट्री लगाओ से वीडियो चुनो, मैं पैकेज बना दूँगा। नाम और कीमत भी बोल सकते हो, जैसे नाम शेर कीमत 30000।');
@@ -453,17 +488,20 @@ function handleSettingIntent(text){
   if(/(पुरानी|असली|purani|asli|original).{0,20}(dp|डीपी)|(dp|डीपी).{0,20}(वापस|wapas|reset|हटाओ|hatao)/i.test(t)){resetDP();return true}
   /* v11 DP/photo intent brain se PEHLE — screenshot case: photo bhejkar
      "Khanzaada app ke DP par laga do" par turant demo card, brain nahi */
-  var dpIntent=/(dp|डीपी|profile|प्रोफाइल)/i.test(t)
-      ||(lastAttachKind==='photo'&&/(लगा|lagao|laga|set|बना|bana|रखो|rakho)/i.test(t))
-      ||/(photo|फोटो|tasveer|तस्वीर|pic).{0,30}(लगा|lagao|laga|set|बना|bana)/i.test(t);
-  if(dpIntent&&/(लगा|lagao|laga|set|बदल|badal|रखो|rakho|कर दो|kar do|बना|bana|dp|डीपी)/i.test(t)){
+  var _hasPhoto=!!(lastPhotoDataUrl||lastUploadImgUrl);
+  /* saf tabdeeli/change (bina DP/laga) DP demo me na fanse */
+  var _onlyChange=/(tabdeeli|तब्दीली|changing|बदलाव)/i.test(t)&&!/(dp|डीपी|लगा|laga|lagao)/i.test(t);
+  var dpIntent=!_onlyChange&&(/(dp|डीपी|profile|प्रोफाइल)/i.test(t)
+      ||((lastAttachKind==='photo'||_hasPhoto)&&/(लगा|lagao|laga|set|रखो|rakho|app|application|khanzaada|demo)/i.test(t))
+      ||/(photo|फोटो|tasveer|तस्वीर|pic).{0,30}(लगा|lagao|laga|set|बना|bana|app|application|khanzaada)/i.test(t));
+  if(dpIntent&&/(लगा|lagao|laga|set|बदल|badal|रखो|rakho|कर दो|kar do|बना|bana|dp|डीपी|app|application|khanzaada|demo)/i.test(t)){
     brainGen++;askBusy=false;
     var _app=detectApp(t),_img=lastPhotoDataUrl||lastUploadImgUrl||'';
     if(_img){var _d=lastPhotoDataUrl;
       var _demo={type:'dp',app:_app,title:'🖼 DP डेमो',
         lines:'ये फोटो '+_app+' की DP लगेगी'+(lastPhotoName?'\nफ़ाइल: '+lastPhotoName:''),
         imgUrl:_img,pkg:'🖼 DP — '+_app+'\nफोटो खान साथ भेजेगा'+(lastPhotoName?' ('+lastPhotoName+')':'')+'\nडेमो Khan OK हो चुका है, यही फोटो DP लगाओ'};
-      if(_app==='मोटू'||!/khanzaada|खानज़ादा|खानजादा|t\s*khan|टी खान|noor|नूर|app|ऐप/i.test(t)&&_d)_demo.onOK=function(){setDP(_d)};
+      if(_app==='मोटू'||!/khanzaada|खानज़ादा|खानजादा|t\s*khan|टी खान|noor|नूर|app|application|ऐप/i.test(t)&&_d)_demo.onOK=function(){setDP(_d)};
       showDemo(_demo)}
     else{
       motuSay('ठीक है खान दोस्त, कौन सी फोटो DP लगाऊँ? गैलरी खुल रही है, फोटो चुनो, मैं तुरंत डेमो दिखाऊँगा।');
@@ -472,12 +510,12 @@ function handleSettingIntent(text){
     return true;
   }
   /* v11 video attach + laga/gift = turant gift demo */
-  if(lastAttachKind==='video'&&lastVideoFile&&/(लगा|lagao|laga|gift|गिफ्ट|entry|एंट्री|set|कर दो|kar do)/i.test(t)){
+  if(!_onlyChange&&lastAttachKind==='video'&&lastVideoFile&&/(लगा|lagao|laga|gift|गिफ्ट|entry|एंट्री|set|demo)/i.test(t)){
     brainGen++;askBusy=false;makeGiftRequest(t);return true;
   }
   /* Khanzaada/app tabdeeli — DP ke BAAD */
-  if(/(khanzaada|खानज़ादा|खानजादा|application|एप्लीकेशन|app|ऐप|तब्दीली|tabdeeli|changing|बदलाव)/i.test(t)
-     &&/(बदल|badal|तब्दीली|tabdeeli|change|changing|लगा|lagao|laga|हटा|hatao|जोड़|add|कर दो|kar do|ठीक करो|theek karo)/i.test(t)){
+  if(/(khanzaada|खानज़ादा|खानजादा|application|एप्लीकेशन|app|ऐप|तब्दीली|tabdeeli|changing|बदलाव|demo)/i.test(t)
+     &&/(बदल|badal|तब्दीली|tabdeeli|change|changing|लगा|lagao|laga|हटा|hatao|जोड़|add|कर दो|kar do|ठीक करो|theek karo|demo)/i.test(t)){
     brainGen++;askBusy=false;makeChangeRequest(t);return true;
   }
   /* naam badlo */
@@ -1048,8 +1086,8 @@ function cleanPrompt(t){
     .replace(/मेरे लिए|मुझे|प्यारा सा|प्यारी सी|प्यारी|प्यारा|एक|पिक्चर|तस्वीर|फोटो|वीडियो|बनाओ|बना दो|बना|edit|एडिट|करके दो|कर दो|दो|please|plz/gi,' ')
     .replace(/\s+/g,' ').trim();
 }
-function isPicIntent(t){return /(पिक्चर|तस्वीर|फोटो|picture|photo|image).{0,20}(बना|bana|make|create)|(बना|bana).{0,20}(पिक्चर|तस्वीर|फोटो|picture|photo|image)/i.test(t)}
-function isVidIntent(t){return /(वीडियो|video).{0,20}(बना|bana|make|create|edit|एडिट)|(बना|bana).{0,20}(वीडियो|video)/i.test(t)}
+function isPicIntent(t){t=normIntent(t);return /(पिक्चर|तस्वीर|फोटो|picture|photo|image).{0,20}(बना|bana|make|create)|(बना|bana).{0,20}(पिक्चर|तस्वीर|फोटो|picture|photo|image)/i.test(t)}
+function isVidIntent(t){t=normIntent(t);return /(वीडियो|video).{0,20}(बना|bana|make|create|edit|एडिट)|(बना|bana).{0,20}(वीडियो|video)/i.test(t)}
 function motuSay(text){
   typeText(text,function(){speak(text,function(){setState('idle','बात करने के लिए तैयार')})});
 }
@@ -1183,8 +1221,12 @@ ask=function(text,fromVoice,online){
   if(pendingCode){if(!fromVoice)addTextBubble('me',text);makeCodeFile(text);return}
   if(pendingChange){pendingChange=false;if(!fromVoice)addTextBubble('me',text);
     if(handleSettingIntent(text))return;makeChangeRequest(text);return}
-  /* v11: kaam wala intent hamesha brain se pehle, voice ho ya text */
-  if(/dp|डीपी|photo|फोटो|video|वीडियो|gift|गिफ्ट|entry|एंट्री|बदल|badal|tabdeeli|changing|khanzaada|खानज़ादा|खानजादा|app|ऐप|नाम|naam|रंग|rang|authority|अथॉरिटी|कोड|code|फ़ाइल|file|लगा|lagao|laga/i.test(text)){
+  /* v12: kaam wala intent hamesha brain se pehle, voice ho ya text,
+     Urdu/Roman/Devanagari teeno. Photo/video attach ke baad laga/app/
+     demo wala koi bhi message = turant demo card, brain call zero. */
+  var _nt=normIntent(text);
+  if(pendingDemo||/dp|डीपी|photo|फोटो|video|वीडियो|gift|गिफ्ट|entry|एंट्री|बदल|badal|tabdeeli|changing|khanzaada|खानज़ादा|खानजादा|app|application|ऐप|नाम|naam|रंग|rang|authority|अथॉरिटी|कोड|code|फ़ाइल|file|लगा|lagao|laga|demo/i.test(_nt)
+     ||((lastAttachKind==='photo'||lastAttachKind==='video')&&/(laga|dp|app|application|khanzaada|gift|demo|set|rakho)/i.test(_nt))){
     if(!fromVoice)addTextBubble('me',text);
     if(handleSettingIntent(text))return;
   }
