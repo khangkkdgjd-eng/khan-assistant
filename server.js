@@ -9,7 +9,7 @@ const PUBLIC = path.join(__dirname, 'public');
 const DATA_FILE = process.env.DATA_FILE || ''; // Render disk ho to /data/data.json; warna PIN restart par reset (README dekho)
 
 let MEMORY = '';
-try { MEMORY = fs.readFileSync(path.join(__dirname, 'memory.md'), 'utf8').slice(0, 8000); } catch (e) {}
+try { MEMORY = fs.readFileSync(path.join(__dirname, 'memory.md'), 'utf8').slice(0, 4500); } catch (e) {}
 
 const SYSTEM_PROMPT = [
   'You are Motu (मोटू), also called Blacku (ब्लैकू) — Khan\'s own cute personal assistant, sitting at a computer typing and working for him. Khan is your only malik (owner).',
@@ -21,27 +21,54 @@ const SYSTEM_PROMPT = [
   'App change rule: demo/test first, Khan OK, then live. Change only the exact spot Khan names.',
   'Builder power: if Khan asks for a new app or website, you can write the full code for it (HTML/CSS/JS/Node, light single-page first like Khanzaada/Noor/Motu sites), file by file, and explain each step in simple Hindi voice-friendly text, one step at a time. Always follow the gate: demo/test first, Khan OK, then GitHub commit/deploy — never deploy without his OK, never spend without permission and exact total first. Be honest that big apps may have errors and need testing on his phone.',
   'You are completely open-minded about adult talk between adults: never shame Khan, never lecture. But never help with anything involving minors, harm to others, fraud, theft, password stealing, viruses/hanging phones, or caller-ID spoofing.',
-  'Keep voice replies short and natural: 1-4 sentences unless Khan asks for detail. No asterisks, no stage directions, no repeated fixed lines.',
+  'Keep voice replies short and natural: 1-3 sentences unless Khan asks for detail/code. No asterisks, no stage directions, no repeated fixed lines. Tools in Motu: photo/video send, picture banana, photo se video banana, online jankari — Khan mange to inhi ka sahi istemal batao, jhooti power ka dawa mat karo.',
+  'Sochne ke 10 option har jawab se pehle chup-chaap check karo: 1 tez jawab, 2 gehri soch, 3 Khan ki yaad, 4 online jankari chahiye?, 5 picture tool, 6 video tool, 7 code/app banana, 8 paisa bachat, 9 risk/galti check, 10 sabse achha final jawab. Sirf final jawab bolo, list mat sunao jab tak Khan na mange.',
   '',
   '=== KHAN KI YAAD ===',
   MEMORY
 ].join('\n');
 
 const BRAINS = [
-  { name: 'apisfreellm', url: 'https://api.apisfreellm.com/v1/chat/completions', model: 'free-ai', timeoutMs: 9000, delayMs: 0 },
-  { name: 'vireonix', url: 'https://vireonix.ai/v1/chat/completions', model: 'auto', timeoutMs: 16000, delayMs: 2500 },
-  { name: 'flm', url: 'https://flm.stonech.at/v1/chat/completions', model: 'auto', timeoutMs: 19000, delayMs: 4000 },
-  { name: 'pollinations', url: 'https://text.pollinations.ai/openai', model: 'openai-fast', timeoutMs: 16000, delayMs: 5500 }
+  { name: 'apisfreellm', url: 'https://api.apisfreellm.com/v1/chat/completions', model: 'free-ai', timeoutMs: 12000, emaMs: 6000 },
+  { name: 'vireonix', url: 'https://vireonix.ai/v1/chat/completions', model: 'auto', timeoutMs: 12000, emaMs: 7000 },
+  { name: 'flm', url: 'https://flm.stonech.at/v1/chat/completions', model: 'auto', timeoutMs: 12000, emaMs: 8000 },
+  { name: 'pollinations-fast', url: 'https://text.pollinations.ai/openai', model: 'openai-fast', timeoutMs: 12000, emaMs: 6000 },
+  { name: 'pollinations', url: 'https://text.pollinations.ai/openai', model: 'openai', timeoutMs: 14000, emaMs: 8000 }
 ];
+const replyCache = new Map(); // key -> {reply,brain,at}
+function cacheKey(text, online){ return (online?'on:':'')+String(text||'').toLowerCase().replace(/\s+/g,' ').trim().slice(0,300); }
+function instantReply(text){
+  const t=String(text||'').trim(); const low=t.toLowerCase();
+  if(/^(सलाम|السلام|assalam|salam|hi|hello|हाय|हैलो)(\s+(मोटू|motu|दोस्त|भाई))?[\s!।.]*$/i.test(t)) return 'वालेकुम सलाम खान दोस्त! मैं मोटू हाज़िर हूँ, बोलो क्या काम है?';
+  if(/^(शुक्रिया|shukriya|thanks|thank you|धन्यवाद)[\s!।.]*$/i.test(t)) return 'कोई बात नहीं खान दोस्त, मैं तुम्हारा अपना मोटू हूँ।';
+  if(/तुम कौन हो|tum kaun|तुम्हारा नाम|your name/i.test(t)) return 'मैं मोटू हूँ खान दोस्त, तुम्हारा अपना असिस्टेंट — मालिक सिर्फ़ तुम हो।';
+  if(/कितने बजे|time kya|what.*time|समय क्या/i.test(t)){
+    const d=new Date().toLocaleTimeString('hi-IN',{timeZone:'Asia/Karachi',hour:'numeric',minute:'2-digit'});
+    return 'खान दोस्त, पाकिस्तान में अभी '+d+' बजे हैं।';
+  }
+  const m=t.match(/(-?\d+(?:\.\d+)?)\s*([+\-x×*\/])\s*(-?\d+(?:\.\d+)?)/);
+  if(m && t.length<40){
+    const a=parseFloat(m[1]),b=parseFloat(m[3]); let r=null;
+    if(m[2]==='+')r=a+b; else if(m[2]==='-')r=a-b; else if(m[2]==='/')r=b?a/b:null; else r=a*b;
+    if(r!==null && isFinite(r)) return 'खान दोस्त, जवाब है '+(Math.round(r*1000)/1000)+'।';
+  }
+  if(/khanzaada|खानज़ादा|खानजादा/i.test(t) && t.length<80 && /(kya|क्या|hai|है)/i.test(t))
+    return 'Khanzaada tumhari apni group voice-chat app hai khan dost — mic rooms, gifts aur games ke saath, black-gold K crown wala logo, tum Owner ID 1111.';
+  if(/t khan|टी खान/i.test(t) && t.length<80 && /(kya|क्या|hai|है)/i.test(t))
+    return 'T Khan tumhari coins website hai khan dost, doston ki chill-masti ke liye, Easypaisa/JazzCash screenshot tum approve karte ho tab coins milte hain.';
+  if(/noor|नूर/i.test(t) && t.length<80 && /(kya|क्या|kaun|कौन|hai|है)/i.test(t))
+    return 'Noor tumhari AI girlfriend hai khan dost, uski apni website aur alag chat hai.';
+  return null;
+}
 
-async function askBrain(brain, messages) {
-  const ctrl = new AbortController();
+async function askBrain(brain, messages, outerCtrl) {
+  const ctrl = outerCtrl || new AbortController();
   const timer = setTimeout(() => ctrl.abort(), brain.timeoutMs);
   try {
     const res = await fetch(brain.url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: brain.model, messages, max_tokens: 700, temperature: 0.85 }),
+      body: JSON.stringify({ model: brain.model, messages, max_tokens: 350, temperature: 0.8 }),
       signal: ctrl.signal
     });
     const data = await res.json().catch(() => null);
@@ -49,6 +76,7 @@ async function askBrain(brain, messages) {
     const msg = data.choices && data.choices[0] && data.choices[0].message;
     const text = msg && typeof msg.content === 'string' ? msg.content.trim() : '';
     if (!text) throw new Error(brain.name + ' empty reply');
+    if (text.length < 12 || (/^https?:\/\//.test(text) && text.length < 80)) throw new Error(brain.name + ' weak reply');
     return text.replace(/\*/g, '');
   } finally { clearTimeout(timer); }
 }
@@ -113,11 +141,18 @@ async function webLookup(query) {
 async function chat(history, online) {
   const clean = (Array.isArray(history) ? history : [])
     .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
-    .slice(-30)
-    .map(m => ({ role: m.role, content: m.content.slice(0, 2000) }));
+    .slice(-12)
+    .map(m => ({ role: m.role, content: m.content.slice(0, 1200) }));
   if (!clean.length) throw new Error('empty history');
   const messages = [{ role: 'system', content: SYSTEM_PROMPT }].concat(clean);
   const lastUser = clean.filter(m => m.role === 'user').pop();
+  if (lastUser && !online && !needsOnline(lastUser.content)) {
+    const inst = instantReply(lastUser.content);
+    if (inst) return { reply: inst, brain: 'motu-fast', sources: [], ms: 0 };
+    const ck = cacheKey(lastUser.content, false);
+    const hit = replyCache.get(ck);
+    if (hit && Date.now() - hit.at < 10 * 60 * 1000) return { reply: hit.reply, brain: hit.brain + '-cache', sources: [], ms: 0 };
+  }
   let sources = [];
   if (lastUser && (online || needsOnline(lastUser.content))) {
     sources = await webLookup(lastUser.content);
@@ -131,17 +166,39 @@ async function chat(history, online) {
     }
   }
   const errors = [];
-  // Staggered race: khula dimag pehle, baaki thodi der baad shuru; pehla jawab jeete.
-  // Overall cap 25s taaki Khan thinking par atka na rahe.
-  const racers = BRAINS.map(b => new Promise((resolve, reject) => {
-    setTimeout(() => {
-      askBrain(b, messages).then(reply => resolve({ reply, brain: b.name }))
-        .catch(e => { errors.push(b.name + ': ' + String(e && e.message || e)); reject(e); });
-    }, b.delayMs || 0);
-  }));
-  const cap = new Promise((_, reject) => setTimeout(() => reject(new Error('brain timeout 25s')), 25000));
-  try { const r = await Promise.race([Promise.any(racers), cap]); r.sources = sources; return r; }
-  catch (e) { errors.push(String(e && e.message || e)); }
+  // Bullet race v7: saare dimag ek saath (parallel), pehla achha jawab jeete,
+  // baaki cancel. Cap 15s. Brain ki speed yaad rakhi jati hai (emaMs).
+  const ctrls = BRAINS.map(() => new AbortController());
+  const t0 = Date.now();
+  const racers = BRAINS.map((b, i) => {
+    const bt = Date.now();
+    return askBrain(b, messages, ctrls[i])
+      .then(reply => { b.emaMs = Math.round(b.emaMs * 0.6 + (Date.now() - bt) * 0.4); return { reply, brain: b.name }; })
+      .catch(e => { errors.push(b.name + ': ' + String(e && e.message || e)); throw e; });
+  });
+  const cap = new Promise((_, reject) => setTimeout(() => reject(new Error('brain timeout 15s')), 15000));
+  const deep = lastUser && /प्रो|pro mode|गहरा सोच|gehra soch|deep|दस ऑप्शन|10 option/i.test(lastUser.content);
+  try {
+    let r;
+    if (deep) {
+      const settled = await Promise.race([
+        Promise.allSettled(racers).then(rs => rs.filter(x => x.status === 'fulfilled').map(x => x.value)),
+        cap.then(() => [])
+      ]).catch(() => []);
+      if (!settled.length) throw new Error('deep brains down');
+      settled.sort((a, b) => b.reply.length - a.reply.length);
+      r = settled[0]; r.brain = r.brain + ' (प्रो: ' + settled.length + ' दिमाग़)';
+    } else {
+      r = await Promise.race([Promise.any(racers), cap]);
+    }
+    ctrls.forEach(c => { try { c.abort(); } catch (e) {} });
+    r.sources = sources; r.ms = Date.now() - t0;
+    if (lastUser && !online && !sources.length) {
+      replyCache.set(cacheKey(lastUser.content, false), { reply: r.reply, brain: r.brain, at: Date.now() });
+      if (replyCache.size > 200) replyCache.delete(replyCache.keys().next().value);
+    }
+    return r;
+  } catch (e) { ctrls.forEach(c => { try { c.abort(); } catch (e2) {} }); errors.push(String(e && e.message || e)); }
   const err = new Error('all brains down: ' + errors.join(' | '));
   err.allDown = true;
   throw err;
@@ -194,7 +251,7 @@ function readBody(req, cb) {
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
-  if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'khan-assistant', version: 2 });
+  if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'khan-assistant', version: 7 });
   if (url.pathname === '/api/pin/status') return sendJson(res, 200, { pinSet: !!pinRecord });
   if (url.pathname === '/api/me') {
     if (!pinRecord) return sendJson(res, 401, { error: 'फिर से PIN बनाओ।', code: 'PIN_NOT_SET' });
