@@ -96,7 +96,7 @@ body[data-state="speaking"] #dot{background:#ff6fb5}
 </style>
 </head>
 <body data-state="idle">
-<div id="top"><span id="v4">v10 🎬</span><div id="avatarWrap" title="मोटू को जगाओ"><img id="avatar" src="motu.webp" alt="मोटू"><span class="eyelid" id="lidL"></span><span class="eyelid" id="lidR"></span><span id="mouth"></span><span id="zzz">Zzz</span></div><h1 id="motuName">मोटू</h1>
+<div id="top"><span id="v4">v11 ⚡</span><div id="avatarWrap" title="मोटू को जगाओ"><img id="avatar" src="motu.webp" alt="मोटू"><span class="eyelid" id="lidL"></span><span class="eyelid" id="lidR"></span><span id="mouth"></span><span id="zzz">Zzz</span></div><h1 id="motuName">मोटू</h1>
 <div id="status"><span id="dot"></span><span id="statusText">ऑनलाइन · बात करने के लिए तैयार</span></div></div>
 <div id="chatLog" aria-live="polite"></div>
 <div id="errBox" role="alert"></div>
@@ -124,7 +124,7 @@ body[data-state="speaking"] #dot{background:#ff6fb5}
 <div id="chatRow"><button id="plusBtn" aria-label="फंक्शन">+</button>
 <div id="inputWrap"><input id="textIn" placeholder="Message" autocomplete="off">
 <button id="micBtn" aria-label="वॉइस मैसेज">🎤</button><button id="sendBtn" aria-label="भेजो">↑</button></div></div>
-<div id="bottom"><button id="retryBtn">फिर कोशिश करो</button><div id="brain">v10 🎬 डेमो वाला मोटू · पासवर्ड यहाँ मत भेजो</div></div>
+<div id="bottom"><button id="retryBtn">फिर कोशिश करो</button><div id="brain">v11 ⚡ तेज़ डेमो वाला मोटू · पासवर्ड यहाँ मत भेजो</div></div>
 
 <script>
 window.__motuErr=function(m){try{var b=document.getElementById('errBox');if(b){b.style.display='block';b.textContent='मसला आया खान दोस्त: '+m+' — फिर कोशिश करो, न चले तो इस स्क्रीन का फोटो ब्लैकू को भेजो।';}}catch(e){}};
@@ -147,7 +147,7 @@ var sleepTimer=null,sleeping=false;
 var motuSettings={name:'मोटू',status:'',accent:'',bg:'',app:'Khanzaada'};
 try{var _ms=JSON.parse(localStorage.getItem('motuSettings')||'{}');
   if(_ms&&typeof _ms==='object'){for(var _k in motuSettings)if(_ms[_k])motuSettings[_k]=_ms[_k]}}catch(e){}
-var lastPhotoDataUrl='',pendingChange=false,internalAsk=false;
+var lastPhotoDataUrl='',pendingChange=false,internalAsk=false,lastAttachKind='',lastPhotoName='',brainGen=0;
 var lastVideoFile=null,lastVideoUrl='',pendingGift=false,pendingCode=false;
 var pendingDemo=null,pendingDemoEdit=false;
 function saveSettings(){try{localStorage.setItem('motuSettings',JSON.stringify(motuSettings))}catch(e){}}
@@ -427,7 +427,8 @@ function makeCodeFile(spec){
 function handleSettingIntent(text){
   var t=String(text||'');
   /* v10 demo OK / app naam */
-  if(pendingDemo&&/(^|\s)(ok|ओके|ठीक है|लगा दो|lagao|laga do)(\s|$)/i.test(t)&&!/(नहीं|nahi)/i.test(t)){demoOK();return true}
+  if(pendingDemo&&t.trim().length<30&&/(^|\s)(ok|ओके|ठीक है|लगा दो|lagao|laga do)(\s|$)/i.test(t)
+     &&!/(नहीं|nahi|gift|गिफ्ट|dp|डीपी|photo|फोटो|video|वीडियो|naam|नाम|keemat|कीमत|entry|एंट्री)/i.test(t)){demoOK();return true}
   if(/(app|ऐप).{0,15}(naam|नाम)|(naam|नाम).{0,15}(app|ऐप)/i.test(t)){
     var an=detectApp(t);motuSay('ठीक है खान दोस्त, अब सारे डेमो और बदलाव '+an+' ऐप के नाम से बनेंगे। पहले डेमो दिखाऊँगा, तुम्हारी OK के बाद ही लगेगा।');return true}
   /* v9 authority list */
@@ -448,21 +449,36 @@ function handleSettingIntent(text){
      &&!/(पिक्चर|picture|वीडियो|video|गिफ्ट|gift)/i.test(t)){
     makeCodeFile(t);return true;
   }
-  /* Khanzaada/app tabdeeli PEHLE (warna DP intent fas jayega) */
-  if(/(khanzaada|खानज़ादा|खानजादा|application|एप्लीकेशन|app|ऐप)/i.test(t)
-     &&/(बदल|badal|तब्दीली|tabdeeli|change|लगा|lagao|laga|हटा|hatao|जोड़|add|कर दो|kar do|ठीक करो|theek karo)/i.test(t)){
-    makeChangeRequest(t);return true;
-  }
   /* purani DP wapas */
   if(/(पुरानी|असली|purani|asli|original).{0,20}(dp|डीपी)|(dp|डीपी).{0,20}(वापस|wapas|reset|हटाओ|hatao)/i.test(t)){resetDP();return true}
-  /* DP lagao */
-  if(/(dp|डीपी|profile photo|प्रोफाइल फोटो).{0,25}(लगा|lagao|laga|set|बदल|badal|रखो|rakho|कर दो|kar do)|(लगा|lagao|laga).{0,15}(dp|डीपी)/i.test(t)){
-    if(lastPhotoDataUrl){var _d=lastPhotoDataUrl;showDemo({type:'dp',app:detectApp(t),title:'🖼 DP डेमो',lines:'ये फोटो DP लगेगी',imgUrl:_d,onOK:function(){setDP(_d)},pkg:'🖼 DP — '+detectApp(t)+'\nफोटो खान साथ भेजेगा, डेमो OK हो चुका है'})}
+  /* v11 DP/photo intent brain se PEHLE — screenshot case: photo bhejkar
+     "Khanzaada app ke DP par laga do" par turant demo card, brain nahi */
+  var dpIntent=/(dp|डीपी|profile|प्रोफाइल)/i.test(t)
+      ||(lastAttachKind==='photo'&&/(लगा|lagao|laga|set|बना|bana|रखो|rakho)/i.test(t))
+      ||/(photo|फोटो|tasveer|तस्वीर|pic).{0,30}(लगा|lagao|laga|set|बना|bana)/i.test(t);
+  if(dpIntent&&/(लगा|lagao|laga|set|बदल|badal|रखो|rakho|कर दो|kar do|बना|bana|dp|डीपी)/i.test(t)){
+    brainGen++;askBusy=false;
+    var _app=detectApp(t),_img=lastPhotoDataUrl||lastUploadImgUrl||'';
+    if(_img){var _d=lastPhotoDataUrl;
+      var _demo={type:'dp',app:_app,title:'🖼 DP डेमो',
+        lines:'ये फोटो '+_app+' की DP लगेगी'+(lastPhotoName?'\nफ़ाइल: '+lastPhotoName:''),
+        imgUrl:_img,pkg:'🖼 DP — '+_app+'\nफोटो खान साथ भेजेगा'+(lastPhotoName?' ('+lastPhotoName+')':'')+'\nडेमो Khan OK हो चुका है, यही फोटो DP लगाओ'};
+      if(_app==='मोटू'||!/khanzaada|खानज़ादा|खानजादा|t\s*khan|टी खान|noor|नूर|app|ऐप/i.test(t)&&_d)_demo.onOK=function(){setDP(_d)};
+      showDemo(_demo)}
     else{
-      motuSay('ठीक है खान दोस्त, कौन सी फोटो DP लगाऊँ? गैलरी खुल रही है, फोटो चुनो, मैं खुद लगा दूँगा।');
-      setTimeout(function(){try{$('dpIn').click()}catch(e){}},600);
+      motuSay('ठीक है खान दोस्त, कौन सी फोटो DP लगाऊँ? गैलरी खुल रही है, फोटो चुनो, मैं तुरंत डेमो दिखाऊँगा।');
+      setTimeout(function(){try{$('dpIn').click()}catch(e){}},400);
     }
     return true;
+  }
+  /* v11 video attach + laga/gift = turant gift demo */
+  if(lastAttachKind==='video'&&lastVideoFile&&/(लगा|lagao|laga|gift|गिफ्ट|entry|एंट्री|set|कर दो|kar do)/i.test(t)){
+    brainGen++;askBusy=false;makeGiftRequest(t);return true;
+  }
+  /* Khanzaada/app tabdeeli — DP ke BAAD */
+  if(/(khanzaada|खानज़ादा|खानजादा|application|एप्लीकेशन|app|ऐप|तब्दीली|tabdeeli|changing|बदलाव)/i.test(t)
+     &&/(बदल|badal|तब्दीली|tabdeeli|change|changing|लगा|lagao|laga|हटा|hatao|जोड़|add|कर दो|kar do|ठीक करो|theek karo)/i.test(t)){
+    brainGen++;askBusy=false;makeChangeRequest(t);return true;
   }
   /* naam badlo */
   var nm=t.match(/(?:अपना नाम|तुम्हारा नाम|मेरा नाम तुम्हारे लिए|naam|नाम)\s+(.+?)\s*(?:रखो|rakho|कर दो|kar do|बदल दो|badal do|रख लो)\s*$/i)
@@ -886,8 +902,8 @@ function httpJSON(method,url,body){
 /* chat */
 function ask(text,fromVoice,online){
   pokeActivity();
-  if(askBusy&&Date.now()-askStarted<35000){setState('thinking','एक मिनट खान दोस्त, सोच रहा हूँ…');return}
-  askBusy=true;askStarted=Date.now();$('retryBtn').style.display='none';
+  if(askBusy&&Date.now()-askStarted<9000){setState('thinking','एक मिनट खान दोस्त, सोच रहा हूँ…');return}
+  askBusy=true;askStarted=Date.now();var myGen=++brainGen;$('retryBtn').style.display='none';
   chatHistory.push({role:'user',content:text});
   if(!fromVoice)addTextBubble('me',text);
   clearTyping();makeTypingBubble(); /* typing indicator */
@@ -895,17 +911,17 @@ function ask(text,fromVoice,online){
   setState('thinking','10 दिमाग़ सोच रहे हैं…');
   thinkTimer=setInterval(function(){
     $('statusText').textContent='10 दिमाग़ सोच रहे हैं… '+Math.round((Date.now()-t0)/1000)+' सेकंड'},500);
-  var watchdog=setTimeout(function(){if(askBusy&&Date.now()-askStarted>=34000)fail('जवाब में देर हो गई खान दोस्त। फिर कोशिश करो।')},34000);
+  var watchdog=setTimeout(function(){if(askBusy&&Date.now()-askStarted>=9000)fail('देर हो गई खान दोस्त। फिर कोशिश वाला बटन दबाओ, मैं तुरंत जवाब दूँगा।')},9000);
   var settled=false;
   function fail(msg){
-    if(settled)return;settled=true;askBusy=false;lastFailed=text;
+    if(settled||myGen!==brainGen)return;settled=true;askBusy=false;lastFailed=text;
     if(watchdog)clearTimeout(watchdog);
     if(thinkTimer){clearInterval(thinkTimer);thinkTimer=null}
     $('retryBtn').style.display='block';
     typeText(msg,function(){setState('idle','फिर कोशिश करो खान दोस्त')});
   }
   function done(reply,brain,ms){
-    if(settled)return;settled=true;
+    if(settled||myGen!==brainGen)return;settled=true;
     askBusy=false;
     if(watchdog)clearTimeout(watchdog);
     if(brain)$('brain').textContent='दिमाग़: '+brain+(ms?' · '+(ms/1000).toFixed(1)+'s':'')+(online?' · ऑनलाइन जानकारी':'')+' · पासवर्ड मत भेजो';
@@ -984,7 +1000,8 @@ function attachFile(file,kind){
     typeText(m,function(){speak(m,function(){setState('idle','बात करने के लिए तैयार')})});
     return;
   }
-  var url=URL.createObjectURL(file);if(kind==='photo'){lastUploadImgUrl=url;imgToDataUrl(file,512,function(d){if(d)lastPhotoDataUrl=d})}else{lastVideoFile={name:file.name||'video.mp4',size:file.size};lastVideoUrl=url}
+  var url=URL.createObjectURL(file);lastAttachKind=kind;
+  if(kind==='photo'){lastUploadImgUrl=url;lastPhotoName=file.name||'फोटो';lastPhotoDataUrl='';imgToDataUrl(file,512,function(d){if(d)lastPhotoDataUrl=d})}else{lastVideoFile={name:file.name||'video.mp4',size:file.size};lastVideoUrl=url}
   var b=bubbleRow('me');
   if(kind==='photo'){
     var img=document.createElement('img');img.className='attachImg';img.src=url;img.alt=file.name||'फोटो';
@@ -998,10 +1015,12 @@ function attachFile(file,kind){
   b.appendChild(cap);scrollLog();
   $('menu').classList.remove('open');
   if(kind==='video'&&pendingGift){makeGiftRequest('');return}
-  var note=kind==='photo'
-    ?'खान ने मुझे एक फोटो भेजी है ('+(file.name||'फोटो')+', '+fmtSize(file.size)+')। फोटो मिल गई है, प्यार से बताओ और पूछो इस फोटो का क्या करना है — DP लगानी है, एडिट करना है या कुछ और। फोटो के अंदर क्या है, ये दावा मत करो।'
-    :'खान ने मुझे एक वीडियो भेजा है ('+(file.name||'वीडियो')+', '+fmtSize(file.size)+')। वीडियो मिल गया है, प्यार से बताओ और पूछो इस वीडियो का क्या करना है। वीडियो के अंदर क्या है, ये दावा मत करो।';
-  internalAsk=true;ask(note,true);
+  /* v11: attach par brain NAHI — turant local Devanagari jawab.
+     Brain note se Roman lamba jawab aata tha aur agla intent atak jata tha. */
+  brainGen++;askBusy=false;
+  motuSay(kind==='photo'
+    ?'फोटो मिल गई खान दोस्त। बोलो, क्या करना है — DP लगानी है तो बोलो ये DP लगा दो, मैं तुरंत डेमो दिखाऊँगा।'
+    :'वीडियो मिल गया खान दोस्त। बोलो, क्या करना है — गिफ्ट लगाना है तो बोलो ये गिफ्ट लगा दो नाम और कीमत के साथ, मैं तुरंत डेमो दिखाऊँगा।');
 }
 $('photoBtn').onclick=function(){pokeActivity()};
 $('videoBtn').onclick=function(){pokeActivity()};
@@ -1164,8 +1183,11 @@ ask=function(text,fromVoice,online){
   if(pendingCode){if(!fromVoice)addTextBubble('me',text);makeCodeFile(text);return}
   if(pendingChange){pendingChange=false;if(!fromVoice)addTextBubble('me',text);
     if(handleSettingIntent(text))return;makeChangeRequest(text);return}
-  if(!fromVoice&&/dp|डीपी|नाम|naam|रंग|rang|theme|status|स्टेटस|khanzaada|खानज़ादा|खानजादा|बदलाव|tabdeeli|gift|गिफ्ट|entry|एंट्री|authority|अथॉरिटी|कोड|code|फ़ाइल|file/i.test(text)){addTextBubble('me',text);if(handleSettingIntent(text))return;_askOrig(text,true,online);return}
-  if(handleSettingIntent(text))return
+  /* v11: kaam wala intent hamesha brain se pehle, voice ho ya text */
+  if(/dp|डीपी|photo|फोटो|video|वीडियो|gift|गिफ्ट|entry|एंट्री|बदल|badal|tabdeeli|changing|khanzaada|खानज़ादा|खानजादा|app|ऐप|नाम|naam|रंग|rang|authority|अथॉरिटी|कोड|code|फ़ाइल|file|लगा|lagao|laga/i.test(text)){
+    if(!fromVoice)addTextBubble('me',text);
+    if(handleSettingIntent(text))return;
+  }
   if(isPicIntent(text)){if(!fromVoice)addTextBubble('me',text);makePicture(text);return}
   if(isVidIntent(text)){if(!fromVoice)addTextBubble('me',text);makeVideo(text);return}
   _askOrig(text,fromVoice,online);
