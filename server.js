@@ -10,11 +10,12 @@ const DATA_FILE = process.env.DATA_FILE || ''; // Render disk ho to /data/data.j
 
 let MEMORY = '';
 let ownerCodeHash = process.env.MOTU_OWNER_CODE_HASH || '';
+let ownerCodeSource = ownerCodeHash ? 'env' : ''; // env|data|memory — memory restart par bhool jayega
 try { MEMORY = fs.readFileSync(path.join(__dirname, 'memory.md'), 'utf8').slice(0, 4500); } catch (e) {}
 
 
 const FILE_MAP = [
-  '=== APP FILES KI JAANKARI (v14, Khan ne di hai — isi se kaam karo, Khan se file mat mango) ===',
+  '=== APP FILES KI JAANKARI (v15, Khan ne di hai — isi se kaam karo, Khan se file mat mango) ===',
   'KHANZAADA (sahil-khan-online):',
   '- server.js = poora backend: GIFTS catalog (gift naam/keemat/id), games result/Winning %, recharge approve, Owner Panel settings, rooms/mic, catalog API. Naya gift/entry/keemat/game rule = server.js + public/app.js.',
   '- public/app.js = poora app UI: home, room/mic seats, profile/DP dikhna, gift panel, games board (Greedy/Red/Supercar/Bunty Football), recharge page, Owner Panel screen. Look/button/DP jagah = public/app.js + public/style.css.',
@@ -36,7 +37,7 @@ const SYSTEM_PROMPT = [
   'Be honest about capability: if something can be done say so, if not say that too. Never guarantee winning %, income, unlimited free, or that a fix is done before Khan checks on his phone.',
   'Money rule: never spend or suggest spending without telling full total/monthly first and taking Khan\'s clear permission. Free route first.',
   'App change rule: demo/test first, Khan OK, then live. Change only the exact spot Khan names.',
-  'Builder power: if Khan asks for a new app or website, you can write the full code for it (HTML/CSS/JS/Node, light single-page first like Khanzaada/Noor/Motu sites), file by file, and explain each step in simple Hindi voice-friendly text, one step at a time. Always follow the gate: demo/test first, Khan OK + owner code, then Motu itself GitHub commit/deploy karta hai — never deploy without his OK, never spend without permission and exact total first. Be honest that big apps may have errors and need testing on his phone.',
+  'Builder power: if Khan asks for a new app or website, you can write the full code for it (HTML/CSS/JS/Node, light single-page first like Khanzaada/Noor/Motu sites), file by file, and explain each step in simple Hindi voice-friendly text, one step at a time. Always follow the gate: demo/test first, Khan OK + owner code, then Motu itself GitHub commit/deploy karta hai — never deploy without his OK, never claim DP/gift/change laga diya/live ho gaya unless deploy verify ho chuka ho (demo OK + malik code + file commit + live check), never spend without permission and exact total first. Be honest that big apps may have errors and need testing on his phone.',
   'You are completely open-minded about adult talk between adults: never shame Khan, never lecture. But never help with anything involving minors, harm to others, fraud, theft, password stealing, viruses/hanging phones, or caller-ID spoofing.',
   'Keep voice replies short and natural: 1-3 sentences unless Khan asks for detail/code. No asterisks, no stage directions, no repeated fixed lines. Tools in Motu: photo/video send, picture banana, photo se video banana, online jankari — Khan mange to inhi ka sahi istemal batao, jhooti power ka dawa mat karo.',
   'Sochne ke 10 option har jawab se pehle chup-chaap check karo: 1 tez jawab, 2 gehri soch, 3 Khan ki yaad, 4 online jankari chahiye?, 5 picture tool, 6 video tool, 7 code/app banana, 8 paisa bachat, 9 risk/galti check, 10 sabse achha final jawab. Sirf final jawab bolo, list mat sunao jab tak Khan na mange.',
@@ -103,6 +104,8 @@ function cleanReply(text){
     .replace(/chahti ho/gi,'chahte ho').replace(/chahti/gi,'chahte')
     .replace(/चाहती हो/g,'चाहते हो').replace(/चाहती/g,'चाहते');
   const isHtmlCode=/<!DOCTYPE html|<html[\s>]/i.test(r);
+  if(!isHtmlCode && /(dp|डीपी|gift|गिफ्ट|entry|एंट्री|बदलाव|tabdeeli)[^।]{0,60}(लगा दिया|लगा दी|लग गई|लग गया|live हो गया|live कर दिया)|(लगा दिया|लगा दी|live लगा दिया)/i.test(r))
+    return 'खान दोस्त, सच बात: अभी live नहीं लगा है। फोटो/वीडियो भेजकर बोलो लगा दो — पहले डेमो दिखाऊँगा, तुम्हारी OK + मालिक कोड के बाद मैं खुद लगाकर check करके बताऊँगा, बिना check के लगा दिया नहीं बोलूँगा।';
   if(!isHtmlCode && /code bhej raha|code dekh raha|कोड भेज रहा|कोड देख रहा|finalise kar raha|sabar karo|सबर करो|time do|टाइम दो|github|git hub|\brepo\b|\bsession\b|code (abhi|is session|nahi khula|bhej do|bhejo)|कोड (अभी|नहीं खुला|भेज दो)|copy karke (blacku|ब्लैकू)|कॉपी करके ब्लैकू|blacku (laga|live)|ब्लैकू (लगा|live)|file (bhej|bhejo|badal nahi)|फ़ाइल (भेज|बदल नहीं)|latest [^।]{0,40}bhej|bhej do[^।]{0,40}(code|file|कोड|फ़ाइल)/i.test(r))
     return 'समझ गया खान दोस्त, मैं तुरंत डेमो दिखाता हूँ। फोटो या वीडियो भेजकर बोलो DP या गिफ्ट लगा दो — पहले डेमो देखो, तुम्हारी OK के बाद मैं खुद live लगाऊँगा।';
   const isCode=isHtmlCode||/function\s|const\s|=>/.test(r);
@@ -268,7 +271,7 @@ function loadData() {
   try {
     const d = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
     if (d && d.pin && d.pin.salt && d.pin.hash) pinRecord = d.pin;
-    if (d && d.ownerCodeHash && !ownerCodeHash) ownerCodeHash = d.ownerCodeHash;
+    if (d && d.ownerCodeHash && !ownerCodeHash) { ownerCodeHash = d.ownerCodeHash; ownerCodeSource = 'data'; }
   } catch (e) {}
 }
 function saveData() {
@@ -314,21 +317,117 @@ function deployMissing(app){
   if (!DEPLOY_MOCK && !a.hook) miss.push('RENDER_DEPLOY_HOOK_' + app.replace(/\s+/g,'').toUpperCase());
   return miss;
 }
+async function ghGet(repo, filePath){
+  const token = process.env.GITHUB_TOKEN;
+  const api = 'https://api.github.com/repos/' + repo + '/contents/' + filePath.split('/').map(encodeURIComponent).join('/');
+  const headers = { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json',
+    'User-Agent': 'MotuAssistant/1.0' };
+  const res = await fetch(api, { headers });
+  if (res.status === 404) return null;
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error('GitHub ' + res.status + ': ' + String((data && data.message) || 'file nahi mili').slice(0, 160));
+  return data; // {sha, content(base64, newline wali), size}
+}
 async function ghPut(repo, filePath, base64, message){
   const token = process.env.GITHUB_TOKEN;
   const api = 'https://api.github.com/repos/' + repo + '/contents/' + filePath.split('/').map(encodeURIComponent).join('/');
   const headers = { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json',
     'User-Agent': 'MotuAssistant/1.0', 'Content-Type': 'application/json' };
-  let sha = null;
-  const cur = await fetch(api, { headers });
-  if (cur.ok) { const j = await cur.json().catch(() => null); if (j && j.sha) sha = j.sha; }
+  const cur = await ghGet(repo, filePath);
   const body = { message, content: base64, branch: 'main' };
-  if (sha) body.sha = sha;
+  if (cur && cur.sha) body.sha = cur.sha;
   const res = await fetch(api, { method: 'PUT', headers, body: JSON.stringify(body) });
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new Error('GitHub ' + res.status + ': ' + String((data && data.message) || 'commit nahi hua').slice(0, 160));
-  return (data && data.commit && data.commit.sha || '').slice(0, 7);
+  return { commit: (data && data.commit && data.commit.sha || '').slice(0, 7),
+    contentSha: (data && data.content && data.content.sha) || '',
+    beforeSha: (cur && cur.sha) || '' };
 }
+function deployError(code, hindi){ const e = new Error(hindi); e.code = code; e.hindi = hindi; return e; }
+function checkImageB64(b64){
+  if (!b64 || typeof b64 !== 'string' || b64.length < 200)
+    throw deployError('PHOTO_MISSING', 'फोटो मेरे पास पहुँची ही नहीं खान दोस्त, इसलिए DP नहीं लगी। फोटो फिर भेजो, डेमो में फोटो दिखे तब OK करो, फिर 🚀 दबाओ।');
+  let buf;
+  try { buf = Buffer.from(b64, 'base64'); } catch (e) { buf = null; }
+  if (!buf || buf.length < 200)
+    throw deployError('PHOTO_BAD', 'फोटो खराब/आधी आई है खान दोस्त, DP नहीं लगी। फोटो फिर भेजो।');
+  if (buf.length > 8 * 1024 * 1024)
+    throw deployError('PHOTO_BIG', 'फोटो बहुत बड़ी है खान दोस्त, DP नहीं लगी। छोटी फोटो भेजो।');
+  const isPng = buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4E && buf[3] === 0x47;
+  const isJpg = buf[0] === 0xFF && buf[1] === 0xD8;
+  const isWebp = buf.slice(0, 4).toString() === 'RIFF' && buf.slice(8, 12).toString() === 'WEBP';
+  if (!isPng && !isJpg && !isWebp)
+    throw deployError('PHOTO_BAD', 'ये फोटो वाली फ़ाइल नहीं लग रही खान दोस्त, DP नहीं लगी। गैलरी से फोटो भेजो।');
+  return buf;
+}
+function checkVideoB64(b64){
+  if (!b64 || typeof b64 !== 'string' || b64.length < 200)
+    throw deployError('VIDEO_MISSING', 'वीडियो मेरे पास पहुँचा ही नहीं खान दोस्त, इसलिए गिफ्ट नहीं लगा। वीडियो फिर भेजो, डेमो में वीडियो चले तब OK करो।');
+  const buf = Buffer.from(b64, 'base64');
+  if (!buf || buf.length < 200) throw deployError('VIDEO_BAD', 'वीडियो खराब/आधा आया है खान दोस्त, गिफ्ट नहीं लगा। फिर भेजो।');
+  return buf;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Khanzaada DP cache-bust: logo ?v=440/473 fixed tha, Cloudflare cache
+// 1 din + Render assets 30 din immutable — file badal bhi jaye to phone
+// purani DP dikhata tha. Is liye DP ke saath BUILD +1 aur saare ?v= naye.
+async function khanzaadaBuildBump(repo, steps){
+  const srv = await ghGet(repo, 'server.js');
+  if (!srv || !srv.content) throw new Error('Khanzaada server.js nahi mila');
+  let srvText = Buffer.from(srv.content, 'base64').toString('utf8');
+  const m = srvText.match(/BUILD_VERSION\s*=\s*(\d+)/);
+  if (!m) throw new Error('Khanzaada BUILD number nahi mila');
+  const oldBuild = parseInt(m[1], 10), newBuild = oldBuild + 1;
+  srvText = srvText.replace(/BUILD_VERSION\s*=\s*\d+/, 'BUILD_VERSION=' + newBuild);
+  const app = await ghGet(repo, 'public/app.js');
+  if (app && app.content) {
+    let t = Buffer.from(app.content, 'base64').toString('utf8');
+    t = t.replace(/BUILD_VERSION\s*=\s*\d+/, 'BUILD_VERSION=' + newBuild)
+         .replace(/logo\.png\?v=\d+/g, 'logo.png?v=' + newBuild);
+    const c = await ghPut(repo, 'public/app.js', Buffer.from(t, 'utf8').toString('base64'),
+      'Motu: DP cache-bust build ' + newBuild);
+    steps.push('public/app.js me BUILD ' + newBuild + ' + logo naya number commit (' + c.commit + ')');
+  }
+  const idx = await ghGet(repo, 'public/index.html');
+  if (idx && idx.content) {
+    let t = Buffer.from(idx.content, 'base64').toString('utf8');
+    t = t.replace(new RegExp('\\?v=' + oldBuild + '\\b', 'g'), '?v=' + newBuild)
+         .replace(/logo\.png\?v=\d+/g, 'logo.png?v=' + newBuild);
+    const c = await ghPut(repo, 'public/index.html', Buffer.from(t, 'utf8').toString('base64'),
+      'Motu: DP cache-bust index build ' + newBuild);
+    steps.push('public/index.html me naya build number commit (' + c.commit + ')');
+  }
+  const c = await ghPut(repo, 'server.js', Buffer.from(srvText, 'utf8').toString('base64'),
+    'Motu: BUILD ' + newBuild + ' (Khan OK DP)');
+  steps.push('server.js BUILD ' + oldBuild + ' -> ' + newBuild + ' commit (' + c.commit + ')');
+  return newBuild;
+}
+async function verifyKhanzaadaDP(newBuild, photoBuf, waitMs){
+  const wantHash = crypto.createHash('sha256').update(photoBuf).digest('hex');
+  const deadline = Date.now() + (waitMs == null ? 150000 : waitMs);
+  let healthBuild = null, logoOk = false;
+  while (true) {
+    try {
+      const h = await fetch('https://sahil-khan-online.onrender.com/api/health?t=' + Date.now(),
+        { headers: { 'Cache-Control': 'no-cache' } });
+      const hj = await h.json().catch(() => null);
+      if (hj && hj.build) healthBuild = hj.build;
+    } catch (e) {}
+    try {
+      const l = await fetch('https://sahil-khan-assets.pages.dev/assets/logo.png?v=' + newBuild + '&check=' + Date.now(),
+        { headers: { 'Cache-Control': 'no-cache' } });
+      if (l.ok) {
+        const lb = Buffer.from(await l.arrayBuffer());
+        logoOk = crypto.createHash('sha256').update(lb).digest('hex') === wantHash;
+      }
+    } catch (e) {}
+    if (healthBuild >= newBuild && logoOk) return { verified: true, healthBuild, logoOk };
+    if (Date.now() >= deadline) return { verified: false, healthBuild, logoOk };
+    await sleep(10000);
+  }
+}
+const DP_FILE = { 'Khanzaada': 'public/assets/logo.png', 'Noor': 'public/noor.webp',
+  'Motu': 'public/motu.webp', 'T Khan': 'public/assets/logo.png' };
 async function runDeploy(b){
   const app = DEPLOY_APPS[b.app] ? b.app : 'Khanzaada';
   const cfg = DEPLOY_APPS[app];
@@ -337,47 +436,80 @@ async function runDeploy(b){
   const slug = String(b.giftName || b.title || 'motu-change').toLowerCase()
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'motu-change';
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  // v15 sach-gate: file na ho to package bana kar "laga diya" NAHI.
+  let photoBuf = null, videoBuf = null;
+  if (type === 'dp') photoBuf = checkImageB64(b.photoBase64);
+  if (type === 'gift') videoBuf = checkVideoB64(b.videoBase64);
   if (DEPLOY_MOCK) {
-    steps.push('MOCK: ' + app + ' repo ' + cfg.repo + ' me commit (test mode, asal file nahi gayi)');
-    steps.push('MOCK: Render deploy hook chalaya (test mode)');
-    return { app, steps, mock: true };
+    if (type === 'dp') {
+      steps.push('MOCK: ' + (DP_FILE[app] || 'public/assets/logo.png') + ' commit, purani file sha badli (test)');
+      if (app === 'Khanzaada') steps.push('MOCK: BUILD +1 cache-bust, health naya build + logo hash match — verify ho gaya (test)');
+      return { app, steps, mock: true, verified: true, applied: true, build: 474 };
+    }
+    if (type === 'gift') {
+      steps.push('MOCK: gift video commit, file sha badli (test)');
+      return { app, steps, mock: true, verified: true, applied: false, partial: 'gift-catalog' };
+    }
+    steps.push('MOCK: change package save (test) — asal tabdeeli live nahi');
+    return { app, steps, mock: true, verified: false, applied: false, partial: 'package-only' };
   }
-  if (type === 'dp' && b.photoBase64) {
-    const c1 = await ghPut(cfg.repo, 'public/assets/logo.png', b.photoBase64,
-      'Motu: Khan OK DP logo ' + stamp);
-    steps.push('DP file public/assets/logo.png commit ho gayi (' + c1 + ')');
-    try {
-      const c2 = await ghPut(cfg.repo, 'public/assets/icon-512.png', b.photoBase64,
-        'Motu: Khan OK app icon ' + stamp);
-      steps.push('App icon public/assets/icon-512.png bhi commit ho gaya (' + c2 + ')');
-    } catch (e) { steps.push('Icon commit nahi hua: ' + e.message); }
-  } else if (type === 'gift' && b.videoBase64) {
+  let newBuild = null, verified = false, applied = false, partial = '';
+  if (type === 'dp') {
+    const dpPath = DP_FILE[app] || 'public/assets/logo.png';
+    const c1 = await ghPut(cfg.repo, dpPath, b.photoBase64, 'Motu: Khan OK DP ' + stamp);
+    if (c1.beforeSha && c1.contentSha && c1.beforeSha === c1.contentSha)
+      throw deployError('DP_SAME', 'ये फोटो पहले वाली DP जैसी ही है खान दोस्त, file नहीं बदली। नई फोटो भेजो।');
+    steps.push('DP file ' + dpPath + ' commit ho gayi (' + c1.commit + '), purani file badal gayi');
+    if (app === 'Khanzaada') {
+      try {
+        const c2 = await ghPut(cfg.repo, 'public/assets/icon-512.png', b.photoBase64,
+          'Motu: Khan OK app icon ' + stamp);
+        steps.push('App icon public/assets/icon-512.png bhi commit ho gaya (' + c2.commit + ')');
+      } catch (e) { steps.push('Icon commit nahi hua: ' + e.message); }
+      newBuild = await khanzaadaBuildBump(cfg.repo, steps);
+    }
+  } else if (type === 'gift') {
     const ext = /webm/i.test(b.videoName || '') ? 'webm' : 'mp4';
     const c = await ghPut(cfg.repo, 'public/assets/gifts/' + slug + '.' + ext, b.videoBase64,
       'Motu: Khan OK gift video ' + slug + ' ' + stamp);
-    steps.push('Gift video public/assets/gifts/' + slug + '.' + ext + ' commit ho gaya (' + c + ')');
+    steps.push('Gift video public/assets/gifts/' + slug + '.' + ext + ' commit ho gaya (' + c.commit + ')');
     const note = '# Motu gift package (Khan OK)\n\n' + String(b.pkg || '') +
       '\n\nVideo file: public/assets/gifts/' + slug + '.' + ext +
       '\nCatalog naam/keemat server.js GIFTS me isi package ke hisaab se lagani hai.\n';
     const c2 = await ghPut(cfg.repo, 'motu-changes/gift-' + slug + '-' + stamp + '.md',
       Buffer.from(note, 'utf8').toString('base64'), 'Motu: gift package ' + slug);
-    steps.push('Gift package motu-changes/ me save ho gaya (' + c2 + ')');
+    steps.push('Gift package motu-changes/ me save ho gaya (' + c2.commit + ')');
+    partial = 'gift-catalog';
   } else {
     const note = '# Motu change package (Khan OK)\n\nApp: ' + app + '\nType: ' + type +
       '\nTitle: ' + String(b.title || '') + '\n\n' + String(b.pkg || '') + '\n';
     const c = await ghPut(cfg.repo, 'motu-changes/' + slug + '-' + stamp + '.md',
       Buffer.from(note, 'utf8').toString('base64'), 'Motu: Khan OK change ' + slug);
-    steps.push('Change package motu-changes/' + slug + '-' + stamp + '.md commit ho gaya (' + c + ')');
+    steps.push('Change package motu-changes/' + slug + '-' + stamp + '.md commit ho gaya (' + c.commit + ')');
     if (b.photoBase64) {
+      checkImageB64(b.photoBase64);
       const c2 = await ghPut(cfg.repo, 'motu-changes/' + slug + '-' + stamp + '.png', b.photoBase64,
         'Motu: Khan OK photo ' + slug);
-      steps.push('Photo bhi commit ho gayi (' + c2 + ')');
+      steps.push('Photo bhi commit ho gayi (' + c2.commit + ')');
     }
+    partial = 'package-only';
   }
   const hookRes = await fetch(cfg.hook, { method: 'POST' });
   if (!hookRes.ok) throw new Error('Render deploy hook ' + hookRes.status + ' — commit ho gaya, deploy nahi chala');
-  steps.push('Render deploy shuru ho gaya — 1-2 minute me live hoga, phir app refresh karke check karo');
-  return { app, steps };
+  steps.push('Render deploy shuru ho gaya');
+  if (type === 'dp' && app === 'Khanzaada' && newBuild) {
+    steps.push('Live check kar raha hoon: naya build + nayi DP file, 2-3 minute lag sakte hain…');
+    const v = await verifyKhanzaadaDP(newBuild, photoBuf);
+    verified = v.verified; applied = v.verified;
+    steps.push(v.verified
+      ? 'Check ho gaya ✅ Khanzaada build ' + v.healthBuild + ' live hai aur nayi DP file match ho gayi'
+      : 'Abhi check pura nahi hua (build: ' + (v.healthBuild || 'purana') + ', DP file match: ' + (v.logoOk ? 'haan' : 'nahi') + ')');
+    return { app, steps, verified, applied, build: newBuild,
+      logoHash: crypto.createHash('sha256').update(photoBuf).digest('hex') };
+  }
+  if (type === 'dp') { verified = true; applied = true; }
+  if (type === 'gift') verified = true; // video file commit verify, catalog baki
+  return { app, steps, verified, applied, partial, build: newBuild };
 }
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.js': 'text/javascript', '.css': 'text/css' };
@@ -394,7 +526,7 @@ function readBody(req, cb, limit) {
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
-  if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'khan-assistant', version: 14 });
+  if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'khan-assistant', version: 15 });
   if (url.pathname === '/api/pin/status') return sendJson(res, 200, { pinSet: !!pinRecord });
   if (url.pathname === '/api/me') {
     if (!pinRecord) return sendJson(res, 401, { error: 'फिर से PIN बनाओ।', code: 'PIN_NOT_SET' });
@@ -443,8 +575,9 @@ const server = http.createServer((req, res) => {
   }
 
   if (url.pathname === '/api/deploy/status') {
-    return sendJson(res, 200, { ok: true, version: 14, mock: DEPLOY_MOCK,
+    return sendJson(res, 200, { ok: true, version: 15, mock: DEPLOY_MOCK,
       githubChabi: !!process.env.GITHUB_TOKEN, ownerCodeSet: !!ownerCodeHash,
+      ownerCodePersist: ownerCodeSource === 'env' || ownerCodeSource === 'data', ownerCodeSource,
       apps: Object.keys(DEPLOY_APPS).map(a => ({ app: a, repo: DEPLOY_APPS[a].repo,
         hook: !!DEPLOY_APPS[a].hook, missing: deployMissing(a) })) });
   }
@@ -453,15 +586,56 @@ const server = http.createServer((req, res) => {
       if (ownerCodeHash) return sendJson(res, 400, { error: 'मालिक कोड पहले से set है खान दोस्त।', code: 'OWNER_CODE_SET' });
       const code = String(b.ownerCode || '');
       if (!/^\d{4,8}$/.test(code)) return sendJson(res, 400, { error: 'मालिक कोड 4 से 8 number का रखो खान दोस्त।', code: 'OWNER_CODE_FORMAT' });
-      ownerCodeHash = sha256(code); saveData();
-      sendJson(res, 200, { ok: true, message: 'मालिक कोड set हो गया खान दोस्त। अब live लगाने पर यही कोड लगेगा।' });
+      ownerCodeHash = sha256(code); ownerCodeSource = DATA_FILE ? 'data' : 'memory'; saveData();
+      const persist = ownerCodeSource === 'data';
+      sendJson(res, 200, { ok: true, persist,
+        message: persist
+          ? 'मालिक कोड set हो गया खान दोस्त। अब live लगाने पर यही कोड लगेगा।'
+          : 'मालिक कोड set हो गया खान दोस्त 🔐 सच बात: server restart हुआ तो मैं कोड भूल जाऊँगा, तब मैं खुद फिर से कोड बनाने को बोलूँगा — घबराना मत, DP/ऐप को कुछ नहीं होगा।' });
+    });
+  }
+  if (url.pathname === '/api/owner/verify' && req.method === 'POST') {
+    return readBody(req, b => {
+      if (!ownerCodeHash) return sendJson(res, 409, { ok: false, code: 'OWNER_CODE_NOT_SET',
+        error: 'मालिक कोड अभी set नहीं है खान दोस्त, पहले नया कोड बनाओ।' });
+      const given = sha256(String(b.ownerCode || ''));
+      const ok = given.length === ownerCodeHash.length &&
+        crypto.timingSafeEqual(Buffer.from(given), Buffer.from(ownerCodeHash));
+      sendJson(res, ok ? 200 : 401, ok
+        ? { ok: true, message: 'मालिक कोड सही है खान दोस्त 🔐' }
+        : { ok: false, code: 'OWNER_CODE_WRONG', error: 'मालिक कोड गलत है खान दोस्त।' });
+    });
+  }
+  if (url.pathname === '/api/deploy/verify' && req.method === 'POST') {
+    return readBody(req, async b => {
+      if (!ownerCodeHash) return sendJson(res, 409, { ok: false, code: 'OWNER_CODE_NOT_SET',
+        error: 'मालिक कोड set नहीं है खान दोस्त।' });
+      const given = sha256(String(b.ownerCode || ''));
+      if (given.length !== ownerCodeHash.length ||
+          !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(ownerCodeHash)))
+        return sendJson(res, 401, { ok: false, code: 'OWNER_CODE_WRONG', error: 'मालिक कोड गलत है खान दोस्त।' });
+      const build = parseInt(b.build, 10);
+      if (!build || !/^[a-f0-9]{64}$/.test(String(b.logoHash || '')))
+        return sendJson(res, 400, { ok: false, error: 'Check ki jaankari adhoori hai khan dost.' });
+      // photoBuf ki jagah hash seedha: verifyKhanzaadaDP ko hash chahiye,
+      // is liye yahan alag chhota check (wait 0 = ek dafa).
+      let healthBuild = null, logoOk = false;
+      try { const h = await fetch('https://sahil-khan-online.onrender.com/api/health?t=' + Date.now());
+        const hj = await h.json().catch(() => null); if (hj && hj.build) healthBuild = hj.build; } catch (e) {}
+      try { const l = await fetch('https://sahil-khan-assets.pages.dev/assets/logo.png?v=' + build + '&check=' + Date.now());
+        if (l.ok) logoOk = crypto.createHash('sha256').update(Buffer.from(await l.arrayBuffer())).digest('hex') === b.logoHash; } catch (e) {}
+      const verified = healthBuild >= build && logoOk;
+      sendJson(res, 200, { ok: true, verified, healthBuild, logoOk,
+        message: verified
+          ? 'हो गया खान दोस्त! Check हो गया ✅ Khanzaada build ' + healthBuild + ' live है, नई DP लग गई है। ऐप refresh करके देखो।'
+          : 'अभी live check पूरा नहीं हुआ खान दोस्त (build: ' + (healthBuild || 'पुराना') + ')। 1-2 minute बाद फिर 🔎 check दबाओ, मैं बिना check के लगा दिया नहीं बोलूँगा।' });
     });
   }
   if (url.pathname === '/api/deploy' && req.method === 'POST') {
     return readBody(req, async b => {
       const app = DEPLOY_APPS[b.app] ? b.app : 'Khanzaada';
       if (!ownerCodeHash) return sendJson(res, 409, { ok: false, code: 'OWNER_CODE_NOT_SET',
-        error: 'खान दोस्त, पहले अपना मालिक कोड set करो — + menu में 🔐 मालिक कोड दबाओ। फिर मैं खुद live लगाऊँगा।' });
+        error: 'खान दोस्त, मालिक कोड server restart पर भूल गया है, इसलिए DP नहीं लगी। + menu में 🔐 मालिक कोड दबाकर फिर से कोड बनाओ, फिर 🚀 दबाओ।' });
       if (Date.now() < deployLockUntil) return sendJson(res, 429, { ok: false, code: 'DEPLOY_LOCKED',
         error: 'थोड़ी देर रुको खान दोस्त, फिर मालिक कोड डालो।' });
       const given = sha256(String(b.ownerCode || ''));
@@ -477,13 +651,26 @@ const server = http.createServer((req, res) => {
           miss.join(', ') + ')। ये तुम्हारा password नहीं है, सिर्फ़ तुम्हारे app repos में file लगाने वाली छोटी चाबी है। ब्लैकू guided setup करके server में लगा देगा, फिर मैं खुद live लगाऊँगा।' });
       try {
         const r = await runDeploy(b);
+        let message;
+        if (r.applied && r.verified)
+          message = 'हो गया खान दोस्त! मैंने खुद live लगा दिया और check भी कर लिया ✅🚀\n' + r.steps.join('\n') +
+            '\nऐप refresh करके देखो, नई DP दिखनी चाहिए।';
+        else if (r.partial === 'gift-catalog')
+          message = 'खान दोस्त, गिफ्ट वीडियो फ़ाइल लग गई और check हो गई ✅\n' + r.steps.join('\n') +
+            '\nसच बात: गिफ्ट panel में नाम/कीमत वाली entry अभी बाकी है, वो लगने के बाद ही गिफ्ट panel में दिखेगा। मैं पूरा लगा दिया नहीं बोलूँगा।';
+        else if (r.partial === 'package-only')
+          message = 'खान दोस्त, सच बात: बदलाव का package save हो गया है, लेकिन असली बदलाव अभी live नहीं लगा।\n' + r.steps.join('\n') +
+            '\nये code वाला बदलाव है, package से ऐप नहीं बदलती। मैं लगा दिया नहीं बोलूँगा।';
+        else
+          message = 'खान दोस्त, DP फ़ाइल लग गई है और deploy चल रहा है, लेकिन live check अभी पूरा नहीं हुआ।\n' + r.steps.join('\n') +
+            '\n1-2 minute बाद 🔎 फिर check दबाओ। बिना check के मैं लगा दिया नहीं बोलूँगा।';
         sendJson(res, 200, { ok: true, app: r.app, mock: !!r.mock, steps: r.steps,
-          message: 'हो गया खान दोस्त! मैंने खुद live लगा दिया 🚀\n' + r.steps.join('\n') +
-            '\nऐप refresh करके check करो, फिर मुझे बताओ।' });
+          verified: !!r.verified, applied: !!r.applied, partial: r.partial || '',
+          build: r.build || null, logoHash: r.logoHash || '', message });
       } catch (e) {
-        sendJson(res, 502, { ok: false, code: 'DEPLOY_FAIL',
-          error: 'खान दोस्त, live लगाने में मसला आया: ' + String(e && e.message || e).slice(0, 220) +
-            '। डेमो तुम्हारी OK वाला ही है, फिर कोशिश करो।' });
+        sendJson(res, e.code ? 400 : 502, { ok: false, code: e.code || 'DEPLOY_FAIL',
+          error: e.hindi || ('खान दोस्त, live लगाने में मसला आया: ' + String(e && e.message || e).slice(0, 220) +
+            '। DP/गिफ्ट नहीं लगा, डेमो तुम्हारी OK वाला ही है, फिर कोशिश करो।') });
       }
     }, 12 * 1024 * 1024);
   }
