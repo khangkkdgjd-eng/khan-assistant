@@ -9,30 +9,39 @@
 html,body{height:100%}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f7f7f5;color:#1c1c1e;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
 #top{width:min(96vw,430px);display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0 6px;flex:none;position:relative}
-#avatarWrap{position:relative;width:86px;height:86px;border-radius:50%;cursor:pointer;animation:lookAround 7s ease-in-out infinite;transform-origin:50% 85%}
-#avatar{width:86px;height:86px;border-radius:50%;object-fit:cover;object-position:50% 22%;box-shadow:0 3px 12px rgba(0,0,0,.18);display:block}
-@keyframes lookAround{0%,100%{transform:rotate(0) translate(0,0)}18%{transform:rotate(-3deg) translate(-2px,0)}38%{transform:rotate(0) translateY(-3px)}58%{transform:rotate(3deg) translate(2px,0)}78%{transform:rotate(0) translateY(-1px)}}
-#mouth{position:absolute;left:53%;top:62%;width:13%;height:5%;border-radius:50%;background:#5b2330;box-shadow:inset 0 -2px 0 #ff8fa3;transform:translate(-50%,-50%) scaleY(.35);opacity:.92;pointer-events:none}
-body.speaking #mouth{animation:mouthTalk .28s ease-in-out infinite alternate}
-@keyframes mouthTalk{from{transform:translate(-50%,-50%) scaleY(.25)}to{transform:translate(-50%,-50%) scaleY(1.5)}}
+#avatarWrap{position:relative;width:104px;height:104px;border-radius:50%;cursor:pointer;animation:lookAround 7s ease-in-out infinite;transform-origin:50% 85%}
+#avatar{width:104px;height:104px;border-radius:50%;object-fit:cover;object-position:50% 22%;box-shadow:0 3px 12px rgba(0,0,0,.18);display:block}
+@keyframes lookAround{0%,100%{transform:rotate(0) translate(0,0)}15%{transform:rotate(-6deg) translate(-5px,1px)}32%{transform:rotate(0) translateY(-6px) scale(1.03)}50%{transform:rotate(6deg) translate(5px,1px)}68%{transform:rotate(0) translateY(-3px)}85%{transform:rotate(-3deg) translate(-3px,0)}}
+#mouth{position:absolute;left:53%;top:63%;width:19%;height:11%;border-radius:50%;background:radial-gradient(ellipse at 50% 78%,#ff7d9c 0 34%,#a4133c 38% 72%,#5b0a24 100%);box-shadow:inset 0 3px 0 #fff,0 0 0 2px rgba(255,125,156,.35);transform:translate(-50%,-50%) scaleY(.32);opacity:1;pointer-events:none}
+body.speaking #mouth{animation:mouthTalk .17s ease-in-out infinite alternate}
+body.speaking #avatarWrap{animation:talkBounce .5s ease-in-out infinite alternate}
+@keyframes talkBounce{from{transform:rotate(-2.5deg) translateY(0)}to{transform:rotate(2.5deg) translateY(-5px) scale(1.03)}}
+@keyframes mouthTalk{from{transform:translate(-50%,-50%) scaleY(.18) scaleX(.8)}to{transform:translate(-50%,-50%) scaleY(1.9) scaleX(1.12)}}
 .eyelid{position:absolute;top:52%;width:17%;height:15%;border-radius:50%;background:#151312;transform:translate(-50%,-50%) scaleY(0);transform-origin:50% 0;pointer-events:none;animation:blink 4.6s infinite}
 #lidL{left:41%}#lidR{left:66%}
 @keyframes blink{0%,92%,100%{transform:translate(-50%,-50%) scaleY(0)}95%,97%{transform:translate(-50%,-50%) scaleY(1)}}
-#zzz{position:absolute;right:-16px;top:-4px;font-size:15px;font-weight:900;color:#8a8ae0;opacity:0;pointer-events:none}
-body.sleeping #avatarWrap{animation:sleepBreath 3.6s ease-in-out infinite;transform:rotate(-9deg) translateY(4px)}
-@keyframes sleepBreath{0%,100%{transform:rotate(-9deg) translateY(4px) scale(1)}50%{transform:rotate(-9deg) translateY(6px) scale(1.02)}}
+#zzz{position:absolute;right:-24px;top:-10px;font-size:22px;font-weight:900;color:#8a8ae0;opacity:0;pointer-events:none}
+body.sleeping #avatarWrap{animation:sleepBreath 3.2s ease-in-out infinite;transform:rotate(-42deg) translate(-8px,14px)}
+@keyframes sleepBreath{0%,100%{transform:rotate(-42deg) translate(-8px,14px) scale(1)}50%{transform:rotate(-40deg) translate(-8px,17px) scale(1.04)}}
 body.sleeping .eyelid{animation:none;transform:translate(-50%,-50%) scaleY(1)}
 body.sleeping #mouth{animation:none;transform:translate(-50%,-50%) scaleY(.2)}
 body.sleeping #zzz{opacity:1;animation:zzzFloat 2.2s ease-in-out infinite}
 @keyframes zzzFloat{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(-6px);opacity:1}}
-body.waking #avatarWrap{animation:getUp .9s ease}
-@keyframes getUp{0%{transform:rotate(-9deg) translateY(6px)}35%{transform:rotate(4deg) translateY(-9px) scale(1.05)}65%{transform:rotate(-2deg) translateY(0)}100%{transform:rotate(0) translateY(0)}}
+body.waking #avatarWrap{animation:getUp 1.1s ease}
+@keyframes getUp{0%{transform:rotate(-42deg) translate(-8px,14px)}35%{transform:rotate(7deg) translateY(-14px) scale(1.08)}60%{transform:rotate(-4deg) translateY(0)}80%{transform:rotate(2deg) translateY(-5px)}100%{transform:rotate(0) translateY(0)}}
 .attachImg{max-width:230px;width:100%;border-radius:12px;display:block}
 .attachVid{max-width:240px;width:100%;border-radius:12px;display:block;background:#000}
 .attachCap{margin-top:5px;font-size:12px;color:#6e6e73}
+.genImg{max-width:250px;width:100%;border-radius:14px;display:block}
+.genVid{max-width:250px;width:100%;border-radius:14px;display:block;background:#000}
+.dlBtn{display:inline-block;margin-top:7px;background:#1c1c1e;color:#fff;text-decoration:none;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:800}
+label.fnBtn{display:inline-flex;align-items:center}
+.fileHidden{position:absolute;left:-9999px;top:auto;width:1px;height:1px;opacity:0}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-body[data-state="thinking"] #avatarWrap{animation:think 1.6s ease-in-out infinite}
-@keyframes think{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-2px)}}
+body[data-state="thinking"] #avatarWrap{animation:think 1.1s ease-in-out infinite}
+body[data-state="working"] #avatarWrap{animation:think .8s ease-in-out infinite}
+body[data-state="listening"] #avatarWrap{animation:talkBounce .9s ease-in-out infinite alternate}
+@keyframes think{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(7deg) translateY(-5px)}}
 body[data-state="listening"] #avatar{box-shadow:0 0 0 3px #37d67a,0 3px 12px rgba(0,0,0,.18)}
 body.speaking #avatar{box-shadow:0 0 0 3px #ff6fb5,0 3px 12px rgba(0,0,0,.18)}
 h1{font-size:17px;font-weight:800}
@@ -77,13 +86,16 @@ body[data-state="speaking"] #dot{background:#ff6fb5}
 </style>
 </head>
 <body data-state="idle">
-<div id="top"><span id="v4">v5</span><div id="avatarWrap" title="मोटू को जगाओ"><img id="avatar" src="motu.webp" alt="मोटू"><span class="eyelid" id="lidL"></span><span class="eyelid" id="lidR"></span><span id="mouth"></span><span id="zzz">Zzz</span></div><h1>मोटू</h1>
+<div id="top"><span id="v4">v6</span><div id="avatarWrap" title="मोटू को जगाओ"><img id="avatar" src="motu.webp" alt="मोटू"><span class="eyelid" id="lidL"></span><span class="eyelid" id="lidR"></span><span id="mouth"></span><span id="zzz">Zzz</span></div><h1>मोटू</h1>
 <div id="status"><span id="dot"></span><span id="statusText">ऑनलाइन · बात करने के लिए तैयार</span></div></div>
 <div id="chatLog" aria-live="polite"></div>
 <div id="errBox" role="alert"></div>
 <div id="menu">
-  <button class="fnBtn" id="photoBtn">🖼 फोटो भेजो</button>
-  <button class="fnBtn" id="videoBtn">🎬 वीडियो भेजो</button>
+  <label class="fnBtn" id="photoBtn" for="photoIn">🖼 फोटो भेजो</label>
+  <label class="fnBtn" id="videoBtn" for="videoIn">🎬 वीडियो भेजो</label>
+  <button class="fnBtn" id="picMakeBtn">🎨 पिक्चर बनाओ</button>
+  <button class="fnBtn" id="vidMakeBtn">🎬 वीडियो बनाओ</button>
+  <button class="fnBtn" id="sleepBtn">😴 सो जाओ</button>
   <button class="fnBtn" id="callBtn">📞 कॉल</button>
   <button class="fnBtn" id="onlineBtn">🌐 ऑनलाइन जानकारी</button>
   <button class="fnBtn" id="buildBtn">🛠 नई वेबसाइट/ऐप</button>
@@ -91,12 +103,12 @@ body[data-state="speaking"] #dot{background:#ff6fb5}
   <button class="fnBtn" id="voiceBtn">🔊 आवाज़: चालू</button>
   <button class="fnBtn" id="langBtn">اردو</button>
 </div>
-<input type="file" id="photoIn" accept="image/*" style="display:none">
-<input type="file" id="videoIn" accept="video/*" style="display:none">
+<input type="file" id="photoIn" accept="image/*" class="fileHidden">
+<input type="file" id="videoIn" accept="video/*" class="fileHidden">
 <div id="chatRow"><button id="plusBtn" aria-label="फंक्शन">+</button>
 <div id="inputWrap"><input id="textIn" placeholder="Message" autocomplete="off">
 <button id="micBtn" aria-label="वॉइस मैसेज">🎤</button><button id="sendBtn" aria-label="भेजो">↑</button></div></div>
-<div id="bottom"><button id="retryBtn">फिर कोशिश करो</button><div id="brain">v5 · मुफ़्त दिमाग़ · पासवर्ड यहाँ मत भेजो</div></div>
+<div id="bottom"><button id="retryBtn">फिर कोशिश करो</button><div id="brain">v6 · मुफ़्त दिमाग़ · पासवर्ड यहाँ मत भेजो</div></div>
 
 <script>
 window.__motuErr=function(m){try{var b=document.getElementById('errBox');if(b){b.style.display='block';b.textContent='मसला आया खान दोस्त: '+m+' — फिर कोशिश करो, न चले तो इस स्क्रीन का फोटो ब्लैकू को भेजो।';}}catch(e){}};
@@ -114,7 +126,7 @@ var sleepTimer=null,sleeping=false;
 function pokeActivity(){
   if(sleeping)wakeUp();
   if(sleepTimer)clearTimeout(sleepTimer);
-  sleepTimer=setTimeout(goSleep,45000);
+  sleepTimer=setTimeout(goSleep,30000);
 }
 function goSleep(){
   if(callOn||vnRecording||askBusy||speaking){pokeActivity();return}
@@ -125,8 +137,8 @@ function wakeUp(){
   if(!sleeping)return;
   sleeping=false;document.body.classList.remove('sleeping');
   document.body.classList.add('waking');
-  setTimeout(function(){document.body.classList.remove('waking')},950);
-  setState('idle','उठ गया खान दोस्त! बोलो, क्या काम है?');
+  setTimeout(function(){document.body.classList.remove('waking')},1150);
+  setState('idle','उठ गया खान दोस्त! बोलो, क्या काम है?');var sb=$('sleepBtn');if(sb)sb.textContent='😴 सो जाओ';
 }
 
 function pressRandomKey(){} function kbdStart(){} function kbdStop(){}
@@ -593,7 +605,7 @@ function attachFile(file,kind){
     typeText(m,function(){speak(m,function(){setState('idle','बात करने के लिए तैयार')})});
     return;
   }
-  var url=URL.createObjectURL(file);
+  var url=URL.createObjectURL(file);if(kind==='photo')lastUploadImgUrl=url;
   var b=bubbleRow('me');
   if(kind==='photo'){
     var img=document.createElement('img');img.className='attachImg';img.src=url;img.alt=file.name||'फोटो';
@@ -611,14 +623,172 @@ function attachFile(file,kind){
     :'खान ने मुझे एक वीडियो भेजा है ('+(file.name||'वीडियो')+', '+fmtSize(file.size)+')। वीडियो मिल गया है, प्यार से बताओ और पूछो इस वीडियो का क्या करना है। वीडियो के अंदर क्या है, ये दावा मत करो।';
   ask(note,true);
 }
-$('photoBtn').onclick=function(){pokeActivity();$('photoIn').click()};
-$('videoBtn').onclick=function(){pokeActivity();$('videoIn').click()};
+$('photoBtn').onclick=function(){pokeActivity()};
+$('videoBtn').onclick=function(){pokeActivity()};
 $('photoIn').addEventListener('change',function(){attachFile(this.files&&this.files[0],'photo');this.value=''});
 $('videoIn').addEventListener('change',function(){attachFile(this.files&&this.files[0],'video');this.value=''});
-$('avatarWrap').onclick=function(){pokeActivity();
-  if(!sleeping)setState('idle','हाज़िर हूँ खान दोस्त! बोलो, क्या काम है?')};
+$('sleepBtn').onclick=function(){
+  if(sleeping){pokeActivity();return}
+  if(sleepTimer)clearTimeout(sleepTimer);
+  goSleep();$('sleepBtn').textContent='☀️ उठो मोटू';
+};
+$('avatarWrap').onclick=function(){
+  var wasSleeping=sleeping;pokeActivity();
+  if(!wasSleeping)speak('हाज़िर हूँ खान दोस्त! बोलो, क्या काम है?',function(){setState('idle','बात करने के लिए तैयार')});
+};
 document.addEventListener('pointerdown',function(){if(sleeping)pokeActivity()});
 
+
+/* ===== पिक्चर / वीडियो बनाओ (pro tools) =====
+   Picture: Pollinations free image (no key) — asli generated picture.
+   Video: real AI video free nahi hai; canvas slideshow video (photo+text+
+   movement) MediaRecorder se banta hai, download ho sakta hai. */
+var lastGenImgUrl='',lastUploadImgUrl='';
+function cleanPrompt(t){
+  return String(t||'')
+    .replace(/मेरे लिए|मुझे|प्यारा सा|प्यारी सी|प्यारी|प्यारा|एक|पिक्चर|तस्वीर|फोटो|वीडियो|बनाओ|बना दो|बना|edit|एडिट|करके दो|कर दो|दो|please|plz/gi,' ')
+    .replace(/\s+/g,' ').trim();
+}
+function isPicIntent(t){return /(पिक्चर|तस्वीर|फोटो|picture|photo|image).{0,20}(बना|bana|make|create)|(बना|bana).{0,20}(पिक्चर|तस्वीर|फोटो|picture|photo|image)/i.test(t)}
+function isVidIntent(t){return /(वीडियो|video).{0,20}(बना|bana|make|create|edit|एडिट)|(बना|bana).{0,20}(वीडियो|video)/i.test(t)}
+function motuSay(text){
+  typeText(text,function(){speak(text,function(){setState('idle','बात करने के लिए तैयार')})});
+}
+function makePicture(rawPrompt){
+  pokeActivity();$('menu').classList.remove('open');
+  var prompt=cleanPrompt(rawPrompt)||'cute chubby black cat assistant typing on laptop, cozy warm room, shining';
+  /* Hindi prompt ko English me badlo taaki picture sahi bane; na ho to waisa hi */
+  setState('working','पिक्चर बना रहा हूँ खान दोस्त…');
+  var b=bubbleRow('motu');
+  b.textContent='🎨 पिक्चर बना रहा हूँ… थोड़ा इंतज़ार करो खान दोस्त';
+  scrollLog();
+  function gen(engPrompt){
+    var seed=Math.floor(Math.random()*99999);
+    var url='https://image.pollinations.ai/prompt/'+encodeURIComponent(engPrompt+' , beautiful, detailed, shining, high quality')
+      +'?width=768&height=768&seed='+seed+'&model=flux';
+    var img=new Image();img.crossOrigin='anonymous';
+    var to=setTimeout(function(){fail()},90000);
+    img.onload=function(){
+      clearTimeout(to);lastGenImgUrl=url;
+      b.textContent='';
+      var im=document.createElement('img');im.className='genImg';im.src=url;im.alt='मोटू की बनाई पिक्चर';
+      b.appendChild(im);
+      var cap=document.createElement('div');cap.className='attachCap';
+      cap.textContent='🎨 ये लो खान दोस्त, तुम्हारी पिक्चर तैयार है';
+      b.appendChild(cap);
+      var dl=document.createElement('a');dl.className='dlBtn';dl.href=url;
+      dl.setAttribute('download','motu-picture.jpg');dl.target='_blank';dl.textContent='⬇ पिक्चर डाउनलोड';
+      b.appendChild(dl);scrollLog();
+      speak('ये लो खान दोस्त, तुम्हारी पिक्चर तैयार है। कैसी लगी?',function(){setState('idle','बात करने के लिए तैयार')});
+    };
+    img.onerror=function(){clearTimeout(to);fail()};
+    function fail(){
+      b.textContent='खान दोस्त, पिक्चर बनाने वाली फ्री सेवा अभी जवाब नहीं दे रही। थोड़ी देर बाद फिर बोलो, मैं फिर बनाऊँगा।';
+      speak('खान दोस्त, पिक्चर अभी नहीं बनी। थोड़ी देर बाद फिर बोलो।',function(){setState('idle','फिर कोशिश करो')});
+    }
+    img.src=url;
+  }
+  if(/[\u0900-\u097F]/.test(prompt)){
+    httpJSON('POST','/api/chat',{messages:[{role:'user',content:'Translate this image prompt to short English only, no extra words: '+prompt}]})
+    .then(function(x){gen((x&&x.d&&x.d.reply)?String(x.d.reply).slice(0,220):prompt)})
+    .catch(function(){gen(prompt)});
+  }else gen(prompt);
+}
+function makeVideo(rawPrompt){
+  pokeActivity();$('menu').classList.remove('open');
+  var caption=cleanPrompt(rawPrompt)||'मोटू — खान का असिस्टेंट';
+  var srcUrl=lastUploadImgUrl||lastGenImgUrl;
+  if(!srcUrl){
+    motuSay('खान दोस्त, सच बात: असली AI वीडियो फ्री में नहीं बनता। मैं तुम्हारे लिए फोटो वाली चलती-फिरती वीडियो बना सकता हूँ। पहले + दबाकर फोटो भेजो, या बोलो पिक्चर बनाओ — फिर वीडियो बनाओ बोलो, मैं उसी फोटो से वीडियो बनाकर दूँगा।');
+    return;
+  }
+  setState('working','वीडियो बना रहा हूँ खान दोस्त…');
+  var b=bubbleRow('motu');b.textContent='🎬 वीडियो बना रहा हूँ… 6 सेकंड लगेंगे';scrollLog();
+  var img=new Image();img.crossOrigin='anonymous';
+  img.onerror=function(){
+    b.textContent='खान दोस्त, फोटो से वीडियो नहीं बन पाया। दूसरी फोटो भेजकर फिर कोशिश करो।';
+    setState('idle','फिर कोशिश करो');
+  };
+  img.onload=function(){
+    try{
+      var W=540,H=960,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+      var ctx=cv.getContext('2d');
+      var stream=cv.captureStream(30);
+      var mime=(window.MediaRecorder&&MediaRecorder.isTypeSupported('video/webm;codecs=vp9'))?'video/webm;codecs=vp9':'video/webm';
+      var mr=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000});
+      var chunks=[];mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+      mr.onstop=function(){
+        var blob=new Blob(chunks,{type:'video/webm'});
+        var url=URL.createObjectURL(blob);
+        b.textContent='';
+        var vid=document.createElement('video');vid.className='genVid';vid.src=url;
+        vid.controls=true;vid.playsInline=true;vid.loop=true;
+        b.appendChild(vid);
+        var cap=document.createElement('div');cap.className='attachCap';
+        cap.textContent='🎬 ये लो खान दोस्त, तुम्हारी वीडियो तैयार है';
+        b.appendChild(cap);
+        var dl=document.createElement('a');dl.className='dlBtn';dl.href=url;
+        dl.setAttribute('download','motu-video.webm');dl.textContent='⬇ वीडियो डाउनलोड';
+        b.appendChild(dl);scrollLog();
+        speak('ये लो खान दोस्त, तुम्हारी वीडियो तैयार है।',function(){setState('idle','बात करने के लिए तैयार')});
+      };
+      var t0=performance.now(),DUR=6000;
+      function frame(now){
+        var t=Math.min(1,(now-t0)/DUR);
+        var scale=1.12+0.22*t; /* slow zoom */
+        var iw=img.width,ih=img.height;
+        var base=Math.max(W/iw,H/ih)*scale;
+        var dw=iw*base,dh=ih*base;
+        var dx=(W-dw)/2+Math.sin(t*Math.PI)*18,dy=(H-dh)/2;
+        ctx.fillStyle='#111';ctx.fillRect(0,0,W,H);
+        ctx.drawImage(img,dx,dy,dw,dh);
+        var g=ctx.createLinearGradient(0,H-300,0,H);
+        g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.78)');
+        ctx.fillStyle=g;ctx.fillRect(0,H-300,W,300);
+        ctx.fillStyle='#ffd76a';ctx.textAlign='center';
+        ctx.font='bold 44px system-ui,sans-serif';
+        var words=caption.split(' '),lines=[],line='';
+        words.forEach(function(w){if((line+' '+w).length>18){lines.push(line);line=w}else line=(line+' '+w).trim()});
+        if(line)lines.push(line);
+        lines.slice(0,3).forEach(function(l,i){ctx.fillText(l,W/2,H-150+i*52)});
+        ctx.font='bold 30px system-ui,sans-serif';ctx.fillStyle='#fff';
+        ctx.fillText('❤ मोटू ❤',W/2,70);
+        if(t<1)requestAnimationFrame(frame);else setTimeout(function(){try{mr.stop()}catch(e){}},250);
+      }
+      mr.start();requestAnimationFrame(frame);
+    }catch(e){
+      b.textContent='खान दोस्त, इस फोन में वीडियो बनाना नहीं चला। फोटो से पिक्चर बना दूँ?';
+      setState('idle','फिर कोशिश करो');
+    }
+  };
+  img.src=srcUrl;
+}
+$('picMakeBtn').onclick=function(){
+  var t=$('textIn').value.trim();
+  if(t){$('textIn').value='';addTextBubble('me',t);makePicture(t);return}
+  $('textIn').placeholder='कैसी पिक्चर बनाऊँ? जैसे: सुनहरा ताज';
+  motuSay('खान दोस्त, कैसी पिक्चर बनाऊँ? नीचे लिखकर भेजो, जैसे सुनहरा ताज, या बोलो मेरे लिए प्यारा सा पिक्चर बनाओ।');
+  setTimeout(function(){try{$('textIn').focus()}catch(e){}},350);
+};
+$('vidMakeBtn').onclick=function(){
+  var t=$('textIn').value.trim();
+  if(t){$('textIn').value='';addTextBubble('me',t);makeVideo(t);return}
+  makeVideo('');
+};
+/* chat intent: "mere liye pyara sa picture banao" seedha tool chalaye */
+var _askOrig=ask;
+ask=function(text,fromVoice,online){
+  if(isPicIntent(text)){if(!fromVoice)addTextBubble('me',text);makePicture(text);return}
+  if(isVidIntent(text)){if(!fromVoice)addTextBubble('me',text);makeVideo(text);return}
+  _askOrig(text,fromVoice,online);
+};
+
+var greetSpoken=false;
+document.addEventListener('pointerdown',function(){
+  if(greetSpoken||sleeping)return;greetSpoken=true;
+  speak('सलाम खान दोस्त, मैं मोटू हूँ, तुम्हारा अपना असिस्टेंट। बोलो, क्या काम है?',function(){setState('idle','बात करने के लिए तैयार')});
+});
+window.__motuNativeSpeakStart=function(){document.body.classList.add('speaking');setState('speaking','बोल रहा हूँ…')};
 try{greet()}catch(e){window.__motuErr(e.message)}
 </script>
 </body>
