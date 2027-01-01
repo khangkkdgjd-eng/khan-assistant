@@ -96,7 +96,7 @@ body[data-state="speaking"] #dot{background:#ff6fb5}
 </style>
 </head>
 <body data-state="idle">
-<div id="top"><span id="v4">v13 📁</span><div id="avatarWrap" title="मोटू को जगाओ"><img id="avatar" src="motu.webp" alt="मोटू"><span class="eyelid" id="lidL"></span><span class="eyelid" id="lidR"></span><span id="mouth"></span><span id="zzz">Zzz</span></div><h1 id="motuName">मोटू</h1>
+<div id="top"><span id="v4">v14 🚀</span><div id="avatarWrap" title="मोटू को जगाओ"><img id="avatar" src="motu.webp" alt="मोटू"><span class="eyelid" id="lidL"></span><span class="eyelid" id="lidR"></span><span id="mouth"></span><span id="zzz">Zzz</span></div><h1 id="motuName">मोटू</h1>
 <div id="status"><span id="dot"></span><span id="statusText">ऑनलाइन · बात करने के लिए तैयार</span></div></div>
 <div id="chatLog" aria-live="polite"></div>
 <div id="errBox" role="alert"></div>
@@ -106,6 +106,7 @@ body[data-state="speaking"] #dot{background:#ff6fb5}
   <label class="fnBtn" id="giftBtn" for="videoIn">🎁 गिफ्ट/एंट्री लगाओ</label>
   <button class="fnBtn" id="codeBtn">💻 कोड फ़ाइल बनाओ</button>
   <button class="fnBtn" id="authorityBtn">👑 मेरी अथॉरिटी</button>
+  <button class="fnBtn" id="ownerCodeBtn">🔐 मालिक कोड</button>
   <label class="fnBtn" id="photoBtn" for="photoIn">🖼 फोटो भेजो</label>
   <label class="fnBtn" id="videoBtn" for="videoIn">🎬 वीडियो भेजो</label>
   <button class="fnBtn" id="picMakeBtn">🎨 पिक्चर बनाओ</button>
@@ -124,10 +125,10 @@ body[data-state="speaking"] #dot{background:#ff6fb5}
 <div id="chatRow"><button id="plusBtn" aria-label="फंक्शन">+</button>
 <div id="inputWrap"><input id="textIn" placeholder="Message" autocomplete="off">
 <button id="micBtn" aria-label="वॉइस मैसेज">🎤</button><button id="sendBtn" aria-label="भेजो">↑</button></div></div>
-<div id="bottom"><button id="retryBtn">फिर कोशिश करो</button><div id="brain">v13 📁 फ़ाइल वाला मोटू · पासवर्ड यहाँ मत भेजो</div></div>
+<div id="bottom"><button id="retryBtn">फिर कोशिश करो</button><div id="brain">v14 🚀 खुद live लगाने वाला मोटू · पासवर्ड यहाँ मत भेजो</div></div>
 
 <script>
-window.__motuErr=function(m){try{var b=document.getElementById('errBox');if(b){b.style.display='block';b.textContent='मसला आया खान दोस्त: '+m+' — फिर कोशिश करो, न चले तो इस स्क्रीन का फोटो ब्लैकू को भेजो।';}}catch(e){}};
+window.__motuErr=function(m){try{var b=document.getElementById('errBox');if(b){b.style.display='block';b.textContent='मसला आया खान दोस्त: '+m+' — फिर कोशिश करो, न चले तो फिर कोशिश करो।';}}catch(e){}};
 window.onerror=function(msg,src,line){window.__motuErr(String(msg||'गलती')+(line?' (line '+line+')':''));return false};
 window.addEventListener('unhandledrejection',function(e){window.__motuErr(String((e&&e.reason&&e.reason.message)||(e&&e.reason)||'गलती'))});
 </script>
@@ -143,7 +144,7 @@ var sleepTimer=null,sleeping=false;
 /* ===== v8: Motu apni DP/naam/rang khud badle + Khanzaada change-request =====
    DP phone ke localStorage me rehti hai — server restart se nahi udti.
    Khanzaada live change: Motu ke paas deploy keys nahi, is liye request
-   queue + Blacku ko copy button. Jhootha direct-deploy claim nahi. */
+   v14: demo OK + malik code par Motu khud GitHub commit + Render deploy. */
 var motuSettings={name:'मोटू',status:'',accent:'',bg:'',app:'Khanzaada'};
 try{var _ms=JSON.parse(localStorage.getItem('motuSettings')||'{}');
   if(_ms&&typeof _ms==='object'){for(var _k in motuSettings)if(_ms[_k])motuSettings[_k]=_ms[_k]}}catch(e){}
@@ -210,18 +211,76 @@ var RANG={ 'सुनहरा':['#b8860b','#fff8e6'],'सोना':['#b8860b',
   'सफेद':['#1c1c1e','#f7f7f5'],'सफ़ेद':['#1c1c1e','#f7f7f5'],'white':['#1c1c1e','#f7f7f5'] };
 function changeQueue(){try{var q=JSON.parse(localStorage.getItem('motuChangeQueue')||'[]');return Array.isArray(q)?q:[]}catch(e){return[]}}
 function saveQueue(q){try{localStorage.setItem('motuChangeQueue',JSON.stringify(q.slice(-20)))}catch(e){}}
-function copyForBlacku(text,btn){
-  var full='ब्लैकू, मोटू से बदलाव रिक्वेस्ट:\n'+text+'\nपहले डेमो दिखाना, मेरी OK के बाद ही लगाना।';
-  function ok(){if(btn)btn.textContent='✅ कॉपी हो गया — ब्लैकू को भेज दो';
-    motuSay('कॉपी हो गया खान दोस्त। अब ब्लैकू वाली चैट में paste करके भेज दो, वो डेमो दिखाकर तुम्हारी OK से लगा देगा।')}
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(full).then(ok).catch(function(){fallback()});
-  }else fallback();
-  function fallback(){
-    try{var ta=document.createElement('textarea');ta.value=full;document.body.appendChild(ta);
-      ta.select();document.execCommand('copy');document.body.removeChild(ta);ok()}
-    catch(e){motuSay('खान दोस्त, कॉपी नहीं हुआ। ऊपर वाली रिक्वेस्ट खुद लिखकर ब्लैकू को भेज दो।')}
-  }
+
+
+/* ===== v14: Motu KHUD live lagata hai — copy-for-Blacku khatam.
+   Demo OK -> 🚀 button -> malik code -> server scoped chabi se
+   GitHub commit + Render deploy. Password/PIN kabhi nahi. */
+var lastVideoBlob=null;
+function ownerCodeGet(){try{return localStorage.getItem('motuOwnerCode')||''}catch(e){return ''}}
+function ownerCodeAsk(done){
+  var saved=ownerCodeGet();
+  if(saved){done(saved);return}
+  var code=window.prompt('खान दोस्त, अपना मालिक कोड बनाओ (4 से 8 number)। यही कोड live लगाने पर लगेगा, किसी को मत बताना।','');
+  if(!code||!/^\d{4,8}$/.test(code.trim())){motuSay('मालिक कोड 4 से 8 number का रखो खान दोस्त, फिर 🚀 खुद live लगाओ दबाओ।');return}
+  code=code.trim();
+  httpJSON('POST','/api/owner/set-code',{ownerCode:code}).then(function(x){
+    if(x.ok||(x.d&&x.d.code==='OWNER_CODE_SET')){
+      try{localStorage.setItem('motuOwnerCode',code)}catch(e){}
+      motuSay('मालिक कोड set हो गया खान दोस्त 🔐 अब मैं खुद live लगाता हूँ।');
+      done(code);
+    }else motuSay((x.d&&x.d.error)||'मालिक कोड set नहीं हुआ खान दोस्त, फिर कोशिश करो।');
+  }).catch(function(){motuSay('मालिक कोड set नहीं हुआ खान दोस्त, net check करके फिर कोशिश करो।')});
+}
+function blobToBase64(blob,done){
+  if(!blob){done('');return}
+  try{var rd=new FileReader();
+    rd.onload=function(){var s=String(rd.result||'');done(s.indexOf(',')>=0?s.split(',')[1]:'')};
+    rd.onerror=function(){done('')};rd.readAsDataURL(blob);
+  }catch(e){done('')}
+}
+function deployLive(d,btn){
+  ownerCodeAsk(function(code){
+    if(btn){btn.disabled=true;btn.textContent='🚀 live लगा रहा हूँ…'}
+    setState('working','खुद live लगा रहा हूँ खान दोस्त…');
+    function send(photoB64,videoB64){
+      var payload={app:d.app,type:d.type||'change',title:d.title||'',pkg:d.pkg||'',
+        giftName:d.giftName||'',videoName:lastVideoFile?lastVideoFile.name:'',
+        photoBase64:photoB64||'',videoBase64:videoB64||'',ownerCode:code};
+      httpJSON('POST','/api/deploy',payload).then(function(x){
+        if(btn){btn.disabled=false;btn.textContent='🚀 खुद live लगाओ'}
+        if(x.ok&&x.d&&x.d.ok){
+          var q=changeQueue();q.push({text:d.pkg,at:new Date().toISOString(),status:'Motu ne live lagaya',type:d.type,app:d.app});saveQueue(q);
+          motuSay(x.d.message);
+          speak('हो गया खान दोस्त, मैंने खुद live लगा दिया। ऐप refresh करके check करो।',
+            function(){setState('idle','बात करने के लिए तैयार')});
+        }else{
+          var msg=(x.d&&x.d.error)||'live नहीं लगा खान दोस्त, फिर कोशिश करो।';
+          if(x.d&&x.d.code==='OWNER_CODE_WRONG'){try{localStorage.removeItem('motuOwnerCode')}catch(e){}}
+          motuSay(msg);
+          speak('खान दोस्त, live लगाने में एक कदम बाकी है। ऊपर लिखा है, देखो।',
+            function(){setState('idle','बात करने के लिए तैयार')});
+        }
+      }).catch(function(){
+        if(btn){btn.disabled=false;btn.textContent='🚀 खुद live लगाओ'}
+        motuSay('live नहीं लगा खान दोस्त, net check करके 🚀 फिर दबाओ।');
+      });
+    }
+    var photoB64='';
+    if(d.imgUrl&&d.imgUrl.indexOf('data:')===0)photoB64=d.imgUrl.split(',')[1]||'';
+    else if(lastPhotoDataUrl)photoB64=lastPhotoDataUrl.split(',')[1]||'';
+    if(d.type==='gift'&&lastVideoBlob&&lastVideoBlob.size<8*1024*1024)
+      blobToBase64(lastVideoBlob,function(vb){send(photoB64,vb)});
+    else send(photoB64,'');
+  });
+}
+function deployBubble(d,pkg,headText){
+  var b=bubbleRow('motu');
+  b.textContent=headText+'\n\n'+pkg+'\n\nअब 🚀 खुद live लगाओ दबाओ खान दोस्त — मैं खुद ऐप में लगा दूँगा, किसी को भेजने की ज़रूरत नहीं।';
+  var btn=document.createElement('button');btn.className='copyBtn';
+  btn.textContent='🚀 खुद live लगाओ';
+  btn.onclick=function(){deployLive(d,btn)};
+  b.appendChild(document.createElement('br'));b.appendChild(btn);scrollLog();
 }
 
 /* ===== v10: DEMO authority — pehle demo, Khan OK, phir app me =====
@@ -329,17 +388,9 @@ function demoOK(){
   pendingDemo=null;pendingDemoEdit=false;
   if(d.onOK){d.onOK();return}
   var pkg='✅ Khan OK — '+d.app+' में लगाओ\n📁 फ़ाइल: '+(d.file||fileFor(d.app,d.type,d.title+' '+(d.lines||'')))+'\n'+d.pkg;
-  var q=changeQueue();
-  q.push({text:pkg,at:new Date().toISOString(),status:'Khan OK — live lagao',type:d.type||'change',app:d.app});
-  saveQueue(q);
-  var b=bubbleRow('motu');
-  b.textContent='✅ तुम्हारी OK मिल गई खान दोस्त! '+d.app+' के लिए पैकेज तैयार है:\n\n'+pkg
-    +'\n\nसच बात: live लगाने की deploy चाबी मेरे पास नहीं है, पासवर्ड वाली चाबी जानबूझकर नहीं दी गई। ये पैकेज कॉपी करके ब्लैकू को भेज दो, वो तुम्हारी OK वाला यही डेमो live लगा देगा।';
-  var btn=document.createElement('button');btn.className='copyBtn';
-  btn.textContent='📋 ब्लैकू को भेजने के लिए कॉपी करो';
-  btn.onclick=function(){copyForBlacku(pkg,btn)};
-  b.appendChild(document.createElement('br'));b.appendChild(btn);scrollLog();
-  speak('तुम्हारी ओके मिल गई खान दोस्त। पैकेज कॉपी करके ब्लैकू को भेज दो, वही डेमो live लग जाएगा।',
+  d.pkg=pkg;
+  deployBubble(d,pkg,'✅ तुम्हारी OK मिल गई खान दोस्त! '+d.app+' के लिए डेमो तैयार है:');
+  speak('तुम्हारी ओके मिल गई खान दोस्त। अब खुद live लगाओ वाला बटन दबाओ, मैं खुद ऐप में लगा दूँगा।',
     function(){setState('idle','बात करने के लिए तैयार')});
 }
 function demoEditApply(text){
@@ -359,24 +410,13 @@ function makeChangeRequest(text){
   showDemo({type:'change',app:app,title:'🔧 बदलाव डेमो',lines:'बदलाव: '+text,
     beforeAfter:text,imgUrl:lastPhotoDataUrl||'',
     pkg:'🔧 बदलाव — '+app+'\nबदलाव: '+text+'\nनियम: सिर्फ़ यही spot बदलना, approved look freeze, डेमो Khan OK हो चुका है, फिर live लगाओ'});
-  return;
-  var q=changeQueue();
-  var b=bubbleRow('motu');
-  b.textContent='📋 बदलाव रिक्वेस्ट तैयार है खान दोस्त:\n“'+text+'”\n\n'
-    +'1) पहले डेमो बनेगा, तुम देखोगे\n2) तुम OK बोलोगे\n3) फिर live लगेगा\n\n'
-    +'सच बात: मेरे पास Khanzaada की deploy चाबी नहीं है, इसलिए मैं खुद live नहीं बदल सकता — ये काम ब्लैकू करेगा। नीचे बटन दबाओ, रिक्वेस्ट कॉपी करके ब्लैकू को भेज दो।';
-  var btn=document.createElement('button');btn.className='copyBtn';
-  btn.textContent='📋 ब्लैकू को भेजने के लिए कॉपी करो';
-  btn.onclick=function(){copyForBlacku(text,btn)};
-  b.appendChild(document.createElement('br'));b.appendChild(btn);scrollLog();
-  speak('बदलाव रिक्वेस्ट तैयार है खान दोस्त। सच बात, Khanzaada मैं खुद live नहीं बदल सकता, मेरे पास चाबी नहीं है। कॉपी वाला बटन दबाकर ब्लैकू को भेज दो, वो डेमो दिखाकर तुम्हारी OK से लगा देगा।',
-    function(){setState('idle','बात करने के लिए तैयार')});
 }
+
 
 /* ===== v9: video gift/entry authority + file/code banana + authority list =====
    Khan order 2027-01-01: password ke alawa baki sab authority Motu ko.
    Sach: Khanzaada live deploy ki chabi Motu ke paas nahi — gift package
-   taiyaar karke Blacku ko copy, demo + Khan OK ke baad live. */
+   demo + Khan OK + malik code ke baad Motu khud live lagata hai. */
 function authoritySay(){
   pokeActivity();$('menu').classList.remove('open');
   motuSay('खान दोस्त, मेरी अथॉरिटी ये है 👑\n'
@@ -388,7 +428,7 @@ function authoritySay(){
     +'✅ ऐप फ़ाइलों की जानकारी मेरे पास है (server.js/app.js/assets), डेमो में exact फ़ाइल नाम लिखता हूँ\n'
     +'✅ गिफ्ट/एंट्री/DP/बदलाव/वेबसाइट — सबका डेमो पहले, ✅ OK लगाओ / ❌ नहीं / ✏️ बदलो\n'
     +'❌ पासवर्ड, PIN, पेमेंट की चाबी मुझे नहीं मिलेगी — ये तुम्हारी सुरक्षा है\n'
-    +'❌ ऐप में live लगाना ब्लैकू करेगा, तुम्हारी OK वाले डेमो के बाद — deploy/पासवर्ड चाबी मेरे पास नहीं');
+    +'✅ तुम्हारी OK + मालिक कोड के बाद मैं खुद live लगाता हूँ 🚀 (scoped deploy चाबी server में है, तुम्हारा password नहीं)');
 }
 function makeGiftRequest(text){
   pokeActivity();$('menu').classList.remove('open');pendingGift=false;
@@ -408,19 +448,9 @@ function makeGiftRequest(text){
     +'Steps: 1) डेमो बनाकर खान को दिखाओ 2) खान OK बोले 3) फिर live लगाओ, दोहरा गिफ्ट मत लगाना';
   showDemo({type:'gift',app:app,title:'🎁 '+type+' डेमो',
     lines:'नाम: '+gname+'\nकीमत: '+Number(price).toLocaleString('en-IN')+' coins\nफ़ाइल: '+fileInfo+'\nLook: transparent, पीछे पूरा room/mic, bright/पूरा subject, कोई blue screen/banner नहीं, अपनी असली आवाज़',
-    videoUrl:lastVideoUrl||'',pkg:pkg+'\n(वीडियो फ़ाइल खान साथ भेजेगा: '+fileInfo+')'});
-  return;
-  var q=changeQueue();
-  var b=bubbleRow('motu');
-  b.textContent='🎁 गिफ्ट पैकेज तैयार है खान दोस्त:\n\n'+pkg
-    +'\n\nसच बात: Khanzaada में live मैं खुद नहीं लगा सकता, मेरे पास deploy चाबी नहीं है। ये पैकेज कॉपी करके वीडियो के साथ ब्लैकू को भेज दो, वो डेमो दिखाकर तुम्हारी OK से लगा देगा। नाम या कीमत बदलनी हो तो बोलो: नाम … कीमत …';
-  var btn=document.createElement('button');btn.className='copyBtn';
-  btn.textContent='📋 ब्लैकू को भेजने के लिए कॉपी करो';
-  btn.onclick=function(){copyForBlacku(pkg+'\n(वीडियो फ़ाइल खान साथ भेजेगा: '+fileInfo+')',btn)};
-  b.appendChild(document.createElement('br'));b.appendChild(btn);scrollLog();
-  speak('गिफ्ट पैकेज तैयार है खान दोस्त। कॉपी करके वीडियो के साथ ब्लैकू को भेज दो, डेमो और तुम्हारी ओके के बाद live लगेगा।',
-    function(){setState('idle','बात करने के लिए तैयार')});
+    videoUrl:lastVideoUrl||'',giftName:gname,pkg:pkg+'\n(वीडियो फ़ाइल खान साथ भेजेगा: '+fileInfo+')'});
 }
+
 function downloadBubble(filename,content,mime,label,sayText){
   var isHtml=/html/i.test(mime);
   showDemo({type:'code',app:detectApp(label),title:'💻 वेबसाइट/फ़ाइल डेमो',
@@ -457,7 +487,7 @@ function makeCodeFile(spec){
       +'<p>— मोटू ने बनाई</p></body></html>';
     b.parentNode&&b.parentNode.removeChild(b);
     downloadBubble('motu-website.html',html,'text/html',
-      '💻 ये लो खान दोस्त, वेबसाइट की फ़ाइल तैयार है। डाउनलोड करके browser में खोलो, डेमो दिखेगा। सच बात: ये पहला डेमो है, live लगाने से पहले ब्लैकू से चेक करवाना।',
+      '💻 ये लो खान दोस्त, वेबसाइट की फ़ाइल तैयार है। डाउनलोड करके browser में खोलो, डेमो दिखेगा। सच बात: ये पहला डेमो है, live लगाने से पहले डेमो check करना।',
       'ये लो खान दोस्त, वेबसाइट की फ़ाइल तैयार है। डाउनलोड करके खोलो।');
   }
   if(typeof httpJSON!=='function'){fallback();return}
@@ -477,7 +507,7 @@ function makeCodeFile(spec){
     if(m&&m[0].length>300){
       b.parentNode&&b.parentNode.removeChild(b);
       downloadBubble('motu-website.html',m[0],'text/html',
-        '💻 ये लो खान दोस्त, वेबसाइट की फ़ाइल तैयार है। डाउनलोड करके browser में खोलो, डेमो दिखेगा। सच बात: live लगाने से पहले ब्लैकू से चेक करवाना, तुम्हारी OK के बाद ही live होगा।',
+        '💻 ये लो खान दोस्त, वेबसाइट की फ़ाइल तैयार है। डाउनलोड करके browser में खोलो, डेमो दिखेगा। सच बात: तुम्हारी OK के बाद मैं खुद live लगाऊँगा।',
         'ये लो खान दोस्त, वेबसाइट की फ़ाइल तैयार है। डाउनलोड करके खोलो।');
     }else fallback();
   }).catch(fallback);
@@ -1052,6 +1082,7 @@ $('textIn').addEventListener('keydown',function(e){if(e.key==='Enter')sendText()
 $('textIn').addEventListener('input',function(){var has=this.value.trim().length>0;
   $('sendBtn').style.display=has?'block':'none';$('micBtn').style.display=has?'none':'block'});
 $('plusBtn').onclick=function(){$('menu').classList.toggle('open')};
+$('ownerCodeBtn').onclick=function(){$('menu').classList.remove('open');try{localStorage.removeItem('motuOwnerCode')}catch(e){}ownerCodeAsk(function(){motuSay('मालिक कोड तैयार है खान दोस्त 🔐 अब डेमो OK करके 🚀 खुद live लगाओ दबाओ, मैं खुद लगा दूँगा।')})};
 
 /* photo/video attach */
 var ATTACH_MAX=25*1024*1024;
@@ -1065,7 +1096,7 @@ function attachFile(file,kind){
     return;
   }
   var url=URL.createObjectURL(file);lastAttachKind=kind;
-  if(kind==='photo'){lastUploadImgUrl=url;lastPhotoName=file.name||'फोटो';lastPhotoDataUrl='';imgToDataUrl(file,512,function(d){if(d)lastPhotoDataUrl=d})}else{lastVideoFile={name:file.name||'video.mp4',size:file.size};lastVideoUrl=url}
+  if(kind==='photo'){lastUploadImgUrl=url;lastPhotoName=file.name||'फोटो';lastPhotoDataUrl='';imgToDataUrl(file,512,function(d){if(d)lastPhotoDataUrl=d})}else{lastVideoFile={name:file.name||'video.mp4',size:file.size};lastVideoUrl=url;lastVideoBlob=file}
   var b=bubbleRow('me');
   if(kind==='photo'){
     var img=document.createElement('img');img.className='attachImg';img.src=url;img.alt=file.name||'फोटो';
