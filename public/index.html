@@ -96,7 +96,7 @@ body[data-state="speaking"] #dot{background:#ff6fb5}
 </style>
 </head>
 <body data-state="idle">
-<div id="top"><span id="v4">v15 ✅</span><div id="avatarWrap" title="मोटू को जगाओ"><img id="avatar" src="motu.webp" alt="मोटू"><span class="eyelid" id="lidL"></span><span class="eyelid" id="lidR"></span><span id="mouth"></span><span id="zzz">Zzz</span></div><h1 id="motuName">मोटू</h1>
+<div id="top"><span id="v4">v17 🧠</span><div id="avatarWrap" title="मोटू को जगाओ"><img id="avatar" src="motu.webp" alt="मोटू"><span class="eyelid" id="lidL"></span><span class="eyelid" id="lidR"></span><span id="mouth"></span><span id="zzz">Zzz</span></div><h1 id="motuName">मोटू</h1>
 <div id="status"><span id="dot"></span><span id="statusText">ऑनलाइन · बात करने के लिए तैयार</span></div></div>
 <div id="chatLog" aria-live="polite"></div>
 <div id="errBox" role="alert"></div>
@@ -125,7 +125,7 @@ body[data-state="speaking"] #dot{background:#ff6fb5}
 <div id="chatRow"><button id="plusBtn" aria-label="फंक्शन">+</button>
 <div id="inputWrap"><input id="textIn" placeholder="Message" autocomplete="off">
 <button id="micBtn" aria-label="वॉइस मैसेज">🎤</button><button id="sendBtn" aria-label="भेजो">↑</button></div></div>
-<div id="bottom"><button id="retryBtn">फिर कोशिश करो</button><div id="brain">v15 ✅ check करके live लगाने वाला मोटू · पासवर्ड यहाँ मत भेजो</div></div>
+<div id="bottom"><button id="retryBtn">फिर कोशिश करो</button><div id="brain">v17 🧠 Blacku wala dimag · एक photo, एक demo, हाँ = seedha live · पासवर्ड यहाँ मत भेजो</div></div>
 
 <script>
 window.__motuErr=function(m){try{var b=document.getElementById('errBox');if(b){b.style.display='block';b.textContent='मसला आया खान दोस्त: '+m+' — फिर कोशिश करो, न चले तो फिर कोशिश करो।';}}catch(e){}};
@@ -151,6 +151,27 @@ try{var _ms=JSON.parse(localStorage.getItem('motuSettings')||'{}');
 var lastPhotoDataUrl='',pendingChange=false,internalAsk=false,lastAttachKind='',lastPhotoName='',brainGen=0;
 var lastVideoFile=null,lastVideoUrl='',pendingGift=false,pendingCode=false;
 var pendingDemo=null,pendingDemoEdit=false;
+/* ===== v16 DP loop khatm: EK photo, EK demo, EK deploy =====
+   State: idle -> demo (card ek baar) -> deploying -> done/failed.
+   Yes/हाँ/ہاں/ok = seedha deploy, dusra button nahi. Photo saved hai
+   to "DP bhejo" kabhi nahi. Deploy chalte hue duplicate yes/laga
+   ignore. Kaam wala message brain ke paas kabhi nahi. */
+var workState='idle',workJob=null,workSeq=0,deployInFlight=false,progressEl=null;
+function isYesText(t){t=normIntent(t).trim().toLowerCase();
+  return t.length<60&&/(^|\s)(yes|yeah|yep|haan|han|हाँ|हां|ہاں|جی|ok|okay|ओके|ठीक है|theek hai|lagao|laga do|लगा दो|लगा|कर दो|kar do|demo ko yes|yes karo)(\s|$|!|।|\.)/i.test(t)
+    &&!/(nahi|नहीं|نہیں|mat|मत|cancel|कैंसल)/i.test(t)}
+function isNoText(t){t=normIntent(t).trim().toLowerCase();
+  return t.length<40&&/(^|\s)(no|nahi|नहीं|نہیں|mat lagao|मत लगाओ|cancel|कैंसल|रहने दो)(\s|$|!|।|\.)/i.test(t)}
+function loopFilterReply(r){
+  /* brain ka loop wala jawab screen par kabhi nahi */
+  if(/(dp|डीपी|photo|फोटो|video|वीडियो)[^।\n]{0,40}(भेजो|bhejo|bhej do|send)|(भेजो|bhejo)[^।\n]{0,40}(dp|डीपी|photo|फोटो)|refresh (kar diya|कर दिया|ho gaya|हो गया)|रिफ्रेश (कर दिया|हो गया)|demo (ko )?yes|डेमो (को )?yes|yes karo|लगा दिया है|लगा दी है|laga diya hai|isko lagao|इसको लगाओ/i.test(String(r||''))){
+    if(workState==='deploying')return 'खान दोस्त, live लग रहा है, check करके सच बताऊँगा। थोड़ा रुको।';
+    if(workState==='demo')return 'खान दोस्त, डेमो ऊपर तैयार है। ठीक लगे तो ✅ हाँ लगाओ दबाओ, मैं seedha live लगाऊँगा।';
+    if(workState==='done')return 'खान दोस्त, ये काम हो चुका है और check भी हो गया है।';
+    return 'खान दोस्त, मैं यहीं हूँ। बोलो क्या काम है?';
+  }
+  return r;
+}
 function saveSettings(){try{localStorage.setItem('motuSettings',JSON.stringify(motuSettings))}catch(e){}}
 function currentDP(){try{return localStorage.getItem('motuDP')||'motu.webp'}catch(e){return 'motu.webp'}}
 function applyDP(src){
@@ -188,7 +209,7 @@ function imgToDataUrl(file,size,done){
   }catch(e){done('')}
 }
 function setDP(dataUrl){
-  if(!dataUrl){motuSay('खान दोस्त, फोटो नहीं खुली। + दबाकर 🖼 DP लगाओ से फिर चुनो।');return}
+  if(!dataUrl){motuSay('खान दोस्त, फोटो नहीं खुली, DP नहीं लगी।');return}
   var saved=true;
   try{localStorage.setItem('motuDP',dataUrl)}catch(e){saved=false}
   applyDP(dataUrl);
@@ -218,6 +239,7 @@ function saveQueue(q){try{localStorage.setItem('motuChangeQueue',JSON.stringify(
    GitHub commit + Render deploy. Password/PIN kabhi nahi. */
 var lastVideoBlob=null;
 function ownerCodeGet(){try{return localStorage.getItem('motuOwnerCode')||''}catch(e){return ''}}
+var ownerAskFail=null;
 function ownerCodeAsk(done){
   /* v15: server restart par code bhool sakta hai (disk nahi) — pehle
      status check, saved code verify, tabhi aage. Purana loop khatam:
@@ -226,7 +248,7 @@ function ownerCodeAsk(done){
     var set=!!(x.d&&x.d.ownerCodeSet), saved=ownerCodeGet();
     function promptNew(){
       var code=window.prompt('खान दोस्त, अपना मालिक कोड बनाओ (4 से 8 number)। यही कोड live लगाने पर लगेगा, किसी को मत बताना।','');
-      if(!code||!/^\d{4,8}$/.test(code.trim())){motuSay('मालिक कोड 4 से 8 number का रखो खान दोस्त, फिर 🚀 खुद live लगाओ दबाओ।');return}
+      if(!code||!/^\d{4,8}$/.test(code.trim())){motuSay('मालिक कोड 4 से 8 number का रखो खान दोस्त, फिर ✅ हाँ लगाओ दबाओ।');if(ownerAskFail)ownerAskFail();return}
       code=code.trim();
       httpJSON('POST','/api/owner/set-code',{ownerCode:code}).then(function(y){
         if(y.ok&&y.d&&y.d.ok){
@@ -239,7 +261,7 @@ function ownerCodeAsk(done){
     }
     function promptExisting(){
       var code=window.prompt('खान दोस्त, अपना मालिक कोड डालो (जो पहले बनाया था)।','');
-      if(!code||!/^\d{4,8}$/.test(code.trim())){motuSay('मालिक कोड 4 से 8 number का डालो खान दोस्त।');return}
+      if(!code||!/^\d{4,8}$/.test(code.trim())){motuSay('मालिक कोड 4 से 8 number का डालो खान दोस्त।');if(ownerAskFail)ownerAskFail();return}
       code=code.trim();
       httpJSON('POST','/api/owner/verify',{ownerCode:code}).then(function(y){
         if(y.ok&&y.d&&y.d.ok){
@@ -278,30 +300,44 @@ function deployVerifyAgain(d,build,logoHash,btn){
       motuSay('check नहीं हुआ खान दोस्त, net देखकर फिर दबाओ।')});
   });
 }
+function progressSay(text){
+  if(!progressEl||!progressEl.parentNode){progressEl=bubbleRow('motu')}
+  progressEl.textContent=text;scrollLog();
+}
 function deployLive(d,btn){
-  /* v15 sach-gate: DP demo ke saath asal photo data na ho to deploy
-     call hi nahi — pehle photo gum ho to bhi package bana kar
-     "laga diya" bol deta tha, DP lagti hi nahi thi. */
+  if(deployInFlight||workState==='deploying')return; /* duplicate yes/click ignore */
+  if(workState==='done'&&workJob&&workJob.demo===d){motuSay('खान दोस्त, ये लग चुका है और check भी हो गया है।');return}
+  /* v15 sach-gate + v16: photo saved hai to bhejo kabhi nahi */
   if(d.type==='dp'&&!(d.photoDataUrl&&d.photoDataUrl.indexOf('data:image')===0)){
-    motuSay('खान दोस्त, सच बात: फोटो मेरे पास तैयार नहीं पहुँची, इसलिए DP नहीं लगी। फोटो फिर भेजो, डेमो में फोटो दिखे तब OK करो, फिर 🚀 दबाओ।');
-    speak('खान दोस्त, फोटो नहीं पहुँची, डीपी नहीं लगी। फोटो फिर भेजो।',
-      function(){setState('idle','बात करने के लिए तैयार')});
-    return;
+    if(lastPhotoDataUrl)d.photoDataUrl=lastPhotoDataUrl;
+    else{workState='failed';
+      motuSay('खान दोस्त, सच बात: फोटो तैयार नहीं हुई, इसलिए DP नहीं लगी।');
+      speak('खान दोस्त, फोटो तैयार नहीं हुई, डीपी नहीं लगी।',
+        function(){setState('idle','बात करने के लिए तैयार')});
+      return;}
   }
+  workState='deploying';deployInFlight=true;
+  progressSay('⏳ खान दोस्त, लग रहा है…\n✅ फोटो save है\n✅ डेमो पर तुम्हारी हाँ मिल गई\n⏳ live लगा रहा हूँ, check करके बताऊँगा');
+  ownerAskFail=function(){deployInFlight=false;workState=pendingDemo?'demo':'idle';
+    progressSay('खान दोस्त, मालिक कोड के बिना live नहीं लगेगा। डेमो ऊपर है, कोड डालकर ✅ हाँ लगाओ दबाओ।')};
   ownerCodeAsk(function(code){
-    if(btn){btn.disabled=true;btn.textContent='🚀 live लगा रहा हूँ… check भी करूँगा'}
+    ownerAskFail=null;
+    if(btn){btn.disabled=true;btn.textContent='⏳ live लग रहा है…'}
     setState('working','खुद live लगा रहा हूँ खान दोस्त, check करके बताऊँगा…');
     function send(photoB64,videoB64){
       var payload={app:d.app,type:d.type||'change',title:d.title||'',pkg:d.pkg||'',
         giftName:d.giftName||'',videoName:lastVideoFile?lastVideoFile.name:'',
         photoBase64:photoB64||'',videoBase64:videoB64||'',ownerCode:code};
       httpJSON('POST','/api/deploy',payload,200000).then(function(x){
-        if(btn){btn.disabled=false;btn.textContent='🚀 खुद live लगाओ'}
+        deployInFlight=false;
+        if(btn){btn.disabled=false;btn.textContent='✅ हाँ लगाओ'}
         if(x.ok&&x.d&&x.d.ok){
           var q=changeQueue();q.push({text:d.pkg,at:new Date().toISOString(),
             status:x.d.applied?'Motu ne live lagaya, check ho gaya':'package/partial, pura live nahi',
             type:d.type,app:d.app});saveQueue(q);
-          motuSay(x.d.message);
+          workState=(x.d.applied&&x.d.verified)?'done':(x.d.build&&x.d.logoHash?'deploying':'failed');
+          if(workState==='deploying')deployInFlight=false;
+          progressSay(x.d.message);
           if(x.d.applied&&x.d.verified)
             speak('हो गया खान दोस्त, मैंने खुद live लगा दिया और check भी कर लिया। ऐप refresh करके देखो।',
               function(){setState('idle','बात करने के लिए तैयार')});
@@ -318,16 +354,19 @@ function deployLive(d,btn){
             speak('खान दोस्त, ऊपर सच लिखा है, देखो। पूरा live नहीं हुआ है।',
               function(){setState('idle','बात करने के लिए तैयार')});
         }else{
-          var msg=(x.d&&x.d.error)||'live नहीं लगा खान दोस्त, फिर कोशिश करो।';
+          workState='failed';
+          var msg=(x.d&&x.d.error)||'live नहीं लगा खान दोस्त।';
+          msg=String(msg).replace(/फोटो फिर भेजो[^।]*।?/g,'').replace(/🚀 दबाओ/g,'✅ हाँ लगाओ दबाओ');
           if(x.d&&(x.d.code==='OWNER_CODE_WRONG'||x.d.code==='OWNER_CODE_NOT_SET')){
             try{localStorage.removeItem('motuOwnerCode')}catch(e){}}
-          motuSay(msg);
+          progressSay('❌ '+msg+'\nफोटो save है, डेमो ऊपर है — ✅ हाँ लगाओ फिर दबाओगे तो वही फोटो लगेगी।');
           speak('खान दोस्त, live नहीं लगा। ऊपर सच लिखा है, देखो।',
             function(){setState('idle','बात करने के लिए तैयार')});
         }
       }).catch(function(){
-        if(btn){btn.disabled=false;btn.textContent='🚀 खुद live लगाओ'}
-        motuSay('live नहीं लगा खान दोस्त, net check करके 🚀 फिर दबाओ।');
+        deployInFlight=false;workState='failed';
+        if(btn){btn.disabled=false;btn.textContent='✅ हाँ लगाओ'}
+        progressSay('❌ live नहीं लगा खान दोस्त, net अटका है। फोटो save है — ✅ हाँ लगाओ फिर दबाओगे तो वही फोटो लगेगी।');
       });
     }
     var photoB64='';
@@ -340,9 +379,9 @@ function deployLive(d,btn){
 }
 function deployBubble(d,pkg,headText){
   var b=bubbleRow('motu');
-  b.textContent=headText+'\n\n'+pkg+'\n\nअब 🚀 खुद live लगाओ दबाओ खान दोस्त — मैं खुद ऐप में लगा दूँगा, किसी को भेजने की ज़रूरत नहीं।';
+  b.textContent=headText;
   var btn=document.createElement('button');btn.className='copyBtn';
-  btn.textContent='🚀 खुद live लगाओ';
+  btn.textContent='✅ हाँ लगाओ';
   btn.onclick=function(){deployLive(d,btn)};
   b.appendChild(document.createElement('br'));b.appendChild(btn);scrollLog();
 }
@@ -420,12 +459,17 @@ function fileSay(){
 }
 function showDemo(d){
   pokeActivity();$('menu').classList.remove('open');
-  pendingDemo=d;pendingDemoEdit=false;
+  if(deployInFlight||workState==='deploying'){progressSay('⏳ खान दोस्त, live लग रहा है, check करके सच बताऊँगा। थोड़ा रुको।');return}
+  if(workState==='demo'&&pendingDemo&&pendingDemo.photoDataUrl&&d.photoDataUrl===pendingDemo.photoDataUrl){
+    scrollLog();return; /* wahi photo, wahi demo — dusra card nahi */
+  }
+  d._jobId=++workSeq;workJob={id:d._jobId,demo:d};workState='demo';
+  pendingDemo=d;pendingDemoEdit=false;progressEl=null;
   var b=bubbleRow('motu');
   var card=document.createElement('div');card.className='demoCard';
   var head=document.createElement('div');
   head.textContent='🎬 डेमो — '+d.app+'\n'+d.title+(d.lines?'\n'+d.lines:'')+'\n📁 फ़ाइल: '+(d.file||fileFor(d.app,d.type,d.title+' '+(d.lines||'')))
-    +'\n\nपहले डेमो देखो खान दोस्त। ठीक लगे तो ✅ OK लगाओ दबाओ, तभी ऐप में लगेगा। बिना तुम्हारी OK live नहीं होगा।';
+    +'\n\nये डेमो है खान दोस्त। ठीक लगे तो ✅ हाँ लगाओ दबाओ — मैं seedha live लगाऊँगा।';
   card.appendChild(head);
   if(d.videoUrl){var v=document.createElement('video');v.src=d.videoUrl;v.controls=true;v.playsInline=true;v.loop=true;card.appendChild(v)}
   if(d.imgUrl){var im=document.createElement('img');im.src=d.imgUrl;im.alt='डेमो फोटो';card.appendChild(im)}
@@ -434,28 +478,34 @@ function showDemo(d){
   if(d.beforeAfter){var ba=document.createElement('div');
     ba.textContent='पहले: जैसा अभी है\nबाद में (डेमो): '+d.beforeAfter;card.appendChild(ba)}
   var btns=document.createElement('div');btns.className='demoBtns';
-  var ok=document.createElement('button');ok.className='demoBtn demoOk';ok.textContent='✅ OK लगाओ';
+  var ok=document.createElement('button');ok.className='demoBtn demoOk';ok.textContent='✅ हाँ लगाओ';
   var no=document.createElement('button');no.className='demoBtn demoNo';no.textContent='❌ नहीं';
-  var ed=document.createElement('button');ed.className='demoBtn demoEdit';ed.textContent='✏️ बदलो';
-  ok.onclick=function(){demoOK()};
-  no.onclick=function(){pendingDemo=null;motuSay('ठीक है खान दोस्त, ये डेमो कैंसल कर दिया। ऐप में कुछ नहीं लगा। नया बोलो तो नया डेमो बनाऊँगा।')};
-  ed.onclick=function(){pendingDemoEdit=true;
-    motuSay('बोलो खान दोस्त, डेमो में क्या बदलूँ? नाम, कीमत या look — लिखकर/बोलकर भेजो, मैं बदलकर फिर डेमो दिखाऊँगा।');
-    setTimeout(function(){try{$('textIn').focus()}catch(e){}},300)};
-  btns.appendChild(ok);btns.appendChild(no);btns.appendChild(ed);
+  ok.onclick=function(){demoOK(ok)};
+  no.onclick=function(){demoNo()};
+  btns.appendChild(ok);btns.appendChild(no);
   card.appendChild(btns);b.appendChild(card);scrollLog();
-  speak('ये लो खान दोस्त, डेमो तैयार है। देखो, ठीक लगे तो ओके लगाओ दबाओ, तभी ऐप में लगेगा।',
+  speak('ये लो खान दोस्त, डेमो तैयार है। ठीक लगे तो हाँ लगाओ दबाओ, मैं seedha live लगाऊँगा।',
     function(){setState('idle','डेमो देखो खान दोस्त')});
 }
-function demoOK(){
-  var d=pendingDemo;if(!d){motuSay('खान दोस्त, अभी कोई डेमो OK के लिए तैयार नहीं है।');return}
-  pendingDemo=null;pendingDemoEdit=false;
-  if(d.onOK){d.onOK();return}
-  var pkg='✅ Khan OK — '+d.app+' में लगाओ\n📁 फ़ाइल: '+(d.file||fileFor(d.app,d.type,d.title+' '+(d.lines||'')))+'\n'+d.pkg;
-  d.pkg=pkg;
-  deployBubble(d,pkg,'✅ तुम्हारी OK मिल गई खान दोस्त! '+d.app+' के लिए डेमो तैयार है:');
-  speak('तुम्हारी ओके मिल गई खान दोस्त। अब खुद live लगाओ वाला बटन दबाओ, मैं खुद ऐप में लगा दूँगा।',
-    function(){setState('idle','बात करने के लिए तैयार')});
+function demoNo(){
+  if(deployInFlight)return;
+  pendingDemo=null;pendingDemoEdit=false;workState='idle';workJob=null;
+  motuSay('ठीक है खान दोस्त, नहीं लगाया। ऐप में कुछ नहीं बदला।');
+}
+function demoOK(btn){
+  if(deployInFlight||workState==='deploying')return; /* yes dobara = kuch nahi */
+  var d=pendingDemo;
+  if(!d){
+    if(workState==='done')motuSay('खान दोस्त, ये लग चुका है और check भी हो गया है।');
+    return;
+  }
+  pendingDemoEdit=false;
+  if(d.onOK){pendingDemo=null;workState='done';d.onOK();return}
+  if(!d._okPkg){d.pkg='✅ Khan हाँ — '+d.app+' में लगाओ\n📁 फ़ाइल: '+(d.file||fileFor(d.app,d.type,d.title+' '+(d.lines||'')))+'\n'+d.pkg;d._okPkg=true}
+  /* v16: हाँ = seedha deploy. Dusra button, dusra sawal nahi.
+     pendingDemo deploy khatm tak rehta hai taaki fail par wahi
+     demo/photo se retry ho, naya demo/photo kabhi na mange. */
+  deployLive(d,btn||null);
 }
 function demoEditApply(text){
   var d=pendingDemo;pendingDemoEdit=false;
@@ -490,7 +540,7 @@ function authoritySay(){
     +'✅ वेबसाइट/ऐप का कोड लिखकर फ़ाइल बनाकर दे सकता हूँ\n'
     +'✅ हर ऐप (Khanzaada/T Khan/Noor/नई ऐप) के लिए पहले डेमो दिखाता हूँ, तुम्हारी OK के बाद ही लगेगा\n'
     +'✅ ऐप फ़ाइलों की जानकारी मेरे पास है (server.js/app.js/assets), डेमो में exact फ़ाइल नाम लिखता हूँ\n'
-    +'✅ गिफ्ट/एंट्री/DP/बदलाव/वेबसाइट — सबका डेमो पहले, ✅ OK लगाओ / ❌ नहीं / ✏️ बदलो\n'
+    +'✅ गिफ्ट/एंट्री/DP/बदलाव/वेबसाइट — सबका डेमो पहले, ✅ हाँ लगाओ = seedha live, ❌ नहीं = cancel\n'
     +'❌ पासवर्ड, PIN, पेमेंट की चाबी मुझे नहीं मिलेगी — ये तुम्हारी सुरक्षा है\n'
     +'✅ तुम्हारी OK + मालिक कोड के बाद मैं खुद live लगाता हूँ 🚀 (scoped deploy चाबी server में है, तुम्हारा password नहीं)');
 }
@@ -579,9 +629,16 @@ function makeCodeFile(spec){
 
 function handleSettingIntent(text){
   var t=normIntent(text);
-  /* v10 demo OK / app naam */
-  if(pendingDemo&&t.trim().length<30&&/(^|\s)(ok|ओके|ठीक है|लगा दो|lagao|laga do)(\s|$)/i.test(t)
-     &&!/(नहीं|nahi|gift|गिफ्ट|dp|डीपी|photo|फोटो|video|वीडियो|naam|नाम|keemat|कीमत|entry|एंट्री|application|khanzaada|demo|tabdeeli)/i.test(t)){demoOK();return true}
+  /* v16: demo ke baad yes/हाँ/ہاں/ok/laga do = seedha deploy.
+     "demo ko yes karo" jaisi baat bhi yahi hai, brain nahi. */
+  if(deployInFlight||workState==='deploying'){
+    if(isYesText(t)||/(dp|डीपी|photo|फोटो|laga|लगा|demo|डेमो|refresh|रिफ्रेश)/i.test(t)){
+      progressSay('⏳ खान दोस्त, live लग रहा है, check करके सच बताऊँगा। थोड़ा रुको।');return true}
+  }
+  if(pendingDemo&&isNoText(t)){demoNo();return true}
+  if(pendingDemo&&isYesText(t)){demoOK();return true}
+  if(!pendingDemo&&workState==='done'&&isYesText(t)){
+    motuSay('खान दोस्त, ये लग चुका है और check भी हो गया है।');return true}
   if(/(app|ऐप).{0,15}(naam|नाम)|(naam|नाम).{0,15}(app|ऐप)/i.test(t)){
     var an=detectApp(t);motuSay('ठीक है खान दोस्त, अब सारे डेमो और बदलाव '+an+' ऐप के नाम से बनेंगे। पहले डेमो दिखाऊँगा, तुम्हारी OK के बाद ही लगेगा।');return true}
   /* v9 authority list */
@@ -625,7 +682,7 @@ function handleSettingIntent(text){
         _tries++;
         if(lastPhotoDataUrl||_tries>25){clearInterval(_wait);
           if(lastPhotoDataUrl)handleSettingIntent(t);
-          else motuSay('फोटो तैयार नहीं हुई खान दोस्त, फोटो फिर भेजो।');}
+          else{workState='failed';motuSay('फोटो तैयार नहीं हुई खान दोस्त, DP नहीं लगी।');}}
       },200);
       return true;
     }
@@ -636,7 +693,7 @@ function handleSettingIntent(text){
       if(_app==='मोटू'||!/khanzaada|खानज़ादा|खानजादा|t\s*khan|टी खान|noor|नूर|app|application|ऐप/i.test(t)&&_d)_demo.onOK=function(){setDP(_d)};
       showDemo(_demo)}
     else{
-      motuSay('ठीक है खान दोस्त, कौन सी फोटो DP लगाऊँ? गैलरी खुल रही है, फोटो चुनो, मैं तुरंत डेमो दिखाऊँगा।');
+      motuSay('ठीक है खान दोस्त, गैलरी खुल रही है, फोटो चुनो — मैं तुरंत डेमो दिखाऊँगा।');
       setTimeout(function(){try{$('dpIn').click()}catch(e){}},400);
     }
     return true;
@@ -1074,6 +1131,7 @@ function ask(text,fromVoice,online){
   pokeActivity();
   if(askBusy&&Date.now()-askStarted<9000){setState('thinking','एक मिनट खान दोस्त, सोच रहा हूँ…');return}
   askBusy=true;askStarted=Date.now();var myGen=++brainGen;$('retryBtn').style.display='none';
+  chatHistory=chatHistory.filter(function(m){return !/(dp|डीपी|photo|फोटो)[^।]{0,40}(भेजो|bhejo)|refresh (kar diya|कर दिया)|रिफ्रेश कर दिया|demo (ko )?yes|yes karo|लगा दिया है|लगा दी है/i.test(m.content||'')});
   chatHistory.push({role:'user',content:text});
   if(!fromVoice)addTextBubble('me',text);
   clearTyping();makeTypingBubble(); /* typing indicator */
@@ -1090,7 +1148,7 @@ function ask(text,fromVoice,online){
     $('retryBtn').style.display='block';
     typeText(msg,function(){setState('idle','फिर कोशिश करो खान दोस्त')});
   }
-  function done(reply,brain,ms){
+  function done(reply,brain,ms){reply=loopFilterReply(reply);
     if(settled||myGen!==brainGen)return;settled=true;
     askBusy=false;
     if(watchdog)clearTimeout(watchdog);
@@ -1158,7 +1216,7 @@ $('textIn').addEventListener('keydown',function(e){if(e.key==='Enter')sendText()
 $('textIn').addEventListener('input',function(){var has=this.value.trim().length>0;
   $('sendBtn').style.display=has?'block':'none';$('micBtn').style.display=has?'none':'block'});
 $('plusBtn').onclick=function(){$('menu').classList.toggle('open')};
-$('ownerCodeBtn').onclick=function(){$('menu').classList.remove('open');ownerCodeAsk(function(){motuSay('मालिक कोड तैयार है खान दोस्त 🔐 अब डेमो OK करके 🚀 खुद live लगाओ दबाओ, मैं खुद लगा दूँगा।')})};
+$('ownerCodeBtn').onclick=function(){$('menu').classList.remove('open');ownerCodeAsk(function(){motuSay('मालिक कोड तैयार है खान दोस्त 🔐 डेमो पर ✅ हाँ लगाओ दबाओगे तो मैं seedha live लगाऊँगा।')})};
 
 /* photo/video attach */
 var ATTACH_MAX=25*1024*1024;
@@ -1172,7 +1230,19 @@ function attachFile(file,kind){
     return;
   }
   var url=URL.createObjectURL(file);lastAttachKind=kind;
-  if(kind==='photo'){lastUploadImgUrl=url;lastPhotoName=file.name||'फोटो';lastPhotoDataUrl='';imgToDataUrl(file,512,function(d){if(d)lastPhotoDataUrl=d})}else{lastVideoFile={name:file.name||'video.mp4',size:file.size};lastVideoUrl=url;lastVideoBlob=file}
+  if(kind==='photo'){lastUploadImgUrl=url;lastPhotoName=file.name||'फोटो';lastPhotoDataUrl='';
+    imgToDataUrl(file,512,function(d){if(!d)return;lastPhotoDataUrl=d;
+      /* v16: photo milte save + demo card EK baar. Khan ka agla
+         "laga do/yes" seedha deploy hoga, naya demo nahi banega. */
+      if(!deployInFlight){
+        var _app=motuSettings.app||'Khanzaada';
+        var _demo={type:'dp',app:_app,title:'🖼 DP डेमो',photoDataUrl:d,
+          lines:'ये फोटो '+_app+' की DP लगेगी\nफ़ाइल: '+lastPhotoName,
+          imgUrl:url,pkg:'🖼 DP — '+_app+'\nयही save फोटो DP लगाओ ('+lastPhotoName+')'};
+        if(_app==='मोटू')_demo.onOK=function(){setDP(d)};
+        showDemo(_demo);
+      }});
+  }else{lastVideoFile={name:file.name||'video.mp4',size:file.size};lastVideoUrl=url;lastVideoBlob=file}
   var b=bubbleRow('me');
   if(kind==='photo'){
     var img=document.createElement('img');img.className='attachImg';img.src=url;img.alt=file.name||'फोटो';
@@ -1189,9 +1259,9 @@ function attachFile(file,kind){
   /* v11: attach par brain NAHI — turant local Devanagari jawab.
      Brain note se Roman lamba jawab aata tha aur agla intent atak jata tha. */
   brainGen++;askBusy=false;
-  motuSay(kind==='photo'
-    ?'फोटो मिल गई खान दोस्त। बोलो, क्या करना है — DP लगानी है तो बोलो ये DP लगा दो, मैं तुरंत डेमो दिखाऊँगा।'
-    :'वीडियो मिल गया खान दोस्त। बोलो, क्या करना है — गिफ्ट लगाना है तो बोलो ये गिफ्ट लगा दो नाम और कीमत के साथ, मैं तुरंत डेमो दिखाऊँगा।');
+  if(kind==='video')
+    motuSay('वीडियो मिल गया खान दोस्त। गिफ्ट लगाना है तो बोलो ये गिफ्ट लगा दो नाम और कीमत के साथ, मैं तुरंत डेमो दिखाऊँगा।');
+  /* photo: upar demo card aa raha hai, alag sawal nahi */
 }
 $('photoBtn').onclick=function(){pokeActivity()};
 $('videoBtn').onclick=function(){pokeActivity()};
@@ -1358,10 +1428,18 @@ ask=function(text,fromVoice,online){
      Urdu/Roman/Devanagari teeno. Photo/video attach ke baad laga/app/
      demo wala koi bhi message = turant demo card, brain call zero. */
   var _nt=normIntent(text);
-  if(pendingDemo||/dp|डीपी|photo|फोटो|video|वीडियो|gift|गिफ्ट|entry|एंट्री|बदल|badal|tabdeeli|changing|khanzaada|खानज़ादा|खानजादा|app|application|ऐप|नाम|naam|रंग|rang|authority|अथॉरिटी|कोड|code|फ़ाइल|file|लगा|lagao|laga|demo/i.test(_nt)
+  if(pendingDemo||deployInFlight||isYesText(text)&&workState!=='idle'
+     ||/dp|डीपी|photo|फोटो|video|वीडियो|gift|गिफ्ट|entry|एंट्री|बदल|badal|tabdeeli|changing|khanzaada|खानज़ादा|खानजादा|app|application|ऐप|नाम|naam|रंग|rang|authority|अथॉरिटी|कोड|code|फ़ाइल|file|लगा|lagao|laga|demo|refresh|रिफ्रेश/i.test(_nt)
      ||((lastAttachKind==='photo'||lastAttachKind==='video')&&/(laga|dp|app|application|khanzaada|gift|demo|set|rakho)/i.test(_nt))){
     if(!fromVoice)addTextBubble('me',text);
     if(handleSettingIntent(text))return;
+    /* v16: kaam wala message brain ke paas KABHI nahi — purani
+       loop chat se brain wahi "DP bhejo/laga diya" dohrata tha. */
+    if(workState==='demo')motuSay('खान दोस्त, डेमो ऊपर तैयार है। ठीक लगे तो ✅ हाँ लगाओ दबाओ, मैं seedha live लगाऊँगा।');
+    else if(workState==='deploying')progressSay('⏳ खान दोस्त, live लग रहा है, check करके सच बताऊँगा। थोड़ा रुको।');
+    else if(lastPhotoDataUrl)handleSettingIntent('DP laga do');
+    else motuSay('खान दोस्त, बोलो क्या काम है?');
+    return;
   }
   if(isPicIntent(text)){if(!fromVoice)addTextBubble('me',text);makePicture(text);return}
   if(isVidIntent(text)){if(!fromVoice)addTextBubble('me',text);makeVideo(text);return}
@@ -1375,7 +1453,7 @@ document.addEventListener('pointerdown',function(){
 });
 window.__motuNativeSpeakStart=function(){document.body.classList.add('speaking');setState('speaking','बोल रहा हूँ…')};
 try{applySettings()}catch(e){}
-$('dpIn').addEventListener('change',function(){var f=this.files&&this.files[0];this.value='';if(!f)return;pokeActivity();$('menu').classList.remove('open');imgToDataUrl(f,512,function(d){lastPhotoDataUrl=d;showDemo({type:'dp',app:'मोटू',title:'🖼 DP डेमो',lines:'ये फोटो मेरी DP लगेगी',imgUrl:d,onOK:function(){setDP(d)},pkg:'DP'})})});
+$('dpIn').addEventListener('change',function(){var f=this.files&&this.files[0];this.value='';if(!f)return;pokeActivity();$('menu').classList.remove('open');imgToDataUrl(f,512,function(d){lastPhotoDataUrl=d;showDemo({type:'dp',app:'मोटू',title:'🖼 DP डेमो',photoDataUrl:d,lines:'ये फोटो मेरी DP लगेगी',imgUrl:d,onOK:function(){setDP(d)},pkg:'DP'})})});
 $('dpBtn').onclick=function(){pokeActivity()};
 $('changeBtn').onclick=function(){pokeActivity();$('menu').classList.remove('open');pendingChange=true;$('textIn').placeholder='क्या बदलाव करना है? लिखकर/बोलकर भेजो';motuSay('बोलो खान दोस्त, क्या बदलाव करना है? जैसे Khanzaada में ये DP लगा दो, या कोई बटन बदलना है। पहले मैं यहीं डेमो दिखाऊँगा, तुम OK बोलोगे तभी ऐप में लगेगा।');setTimeout(function(){try{$('textIn').focus()}catch(e){}},350)};
 $('giftBtn').onclick=function(){pokeActivity();pendingGift=true;
